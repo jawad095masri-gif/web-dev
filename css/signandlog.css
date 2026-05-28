@@ -1,0 +1,202 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  font-family: "Inter", sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: url("../img/background.png") center/cover no-repeat;
+  position: relative;
+}
+.top-nav {
+  position: absolute;
+  top: 20px;
+  
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: rgba(247, 250, 252, 0.92);
+  border-radius: 999px;
+  padding: 10px 18px;
+  box-shadow: 0 12px 24px rgba(45, 55, 72, 0.14);
+  z-index: 2;
+}
+.top-nav-group {
+  display: flex;
+  gap: 18px;
+}
+.top-nav a,
+.privacy-link {
+  color: #1A365D;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+.top-nav a:hover,
+.privacy-link:hover {
+  color: #00A3FF;
+  transform: translateY(-1px);
+}
+.container{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  padding: 20px;
+}
+.logo img {
+  width: 260px;
+  margin-bottom: 10px;
+
+  /* keep image sharp */
+  filter: none;
+
+  /* soft border */
+  
+
+  
+
+  /* smooth effect */
+  transition: 0.3s ease;
+}
+.text h1 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  color: #1A365D;
+  text-align: center;
+}
+.wrapper {
+  background: rgba(247, 250, 252, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(45, 55, 72, 0.08);
+
+  padding: 32px;
+  border-radius: 24px;
+  width: 500px;
+  max-width: 95vw;
+
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+}
+.navbar {
+  display: flex;
+  background: #F7FAFC;
+  border-radius: 14px;
+  padding: 6px;
+  margin-bottom: 24px;
+  border: 1px solid rgba(45, 55, 72, 0.12);
+}
+/* TAB BUTTONS */
+.tab {
+  flex: 1;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  color: #2D3748;
+  cursor: pointer;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: 0.25s ease;
+}
+.tab:first-child {
+  border-right: 1px solid rgba(45, 55, 72, 0.14);
+}
+.tab.active {
+  background: #1A365D;
+  color: #F7FAFC;
+  font-weight: 700;
+  border-radius: 12px;
+}
+.form-wrapper {
+  position: relative;
+  min-height: 280px;
+  overflow: hidden;
+}
+.form {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(50px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.form.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+.form-wrapper.slide-next .form:not(.active) {
+  transform: translateX(-50px);
+}
+.form-wrapper.slide-prev .form:not(.active) {
+  transform: translateX(50px);
+}
+.form input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(45, 55, 72, 0.16);
+  border-radius: 14px;
+  background: #F7FAFC;
+  color: #2D3748;
+}
+.form button {
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 14px;
+  background: #00A3FF;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+.form button:hover {
+  background: #1A365D;
+}
+.form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.95rem;
+  color: #2D3748;
+}
+.form-spacer {
+  height: 15px;
+  flex-shrink: 0;
+}
+.checkbox-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.checkbox-field input {
+  width: 16px;
+  height: 16px;
+  accent-color: #1A365D;
+}
+.forgot-link {
+  color: #1A365D;
+  text-decoration: none;
+  font-weight: 600;
+}
+.forgot-link:hover {
+  text-decoration: underline;
+}
