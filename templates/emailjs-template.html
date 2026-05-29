@@ -1,0 +1,102 @@
+<!-- RESPONSIVE EMAIL.JS TEMPLATE -->
+<!-- Copy this entire HTML into your Email.js Email Templates section -->
+
+<div style="font-family: system-ui, sans-serif, Arial; font-size: 12px; background-color: #F7FAFC; padding: 10px;">
+  <div style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); max-width: 600px; margin: 0 auto;">
+    
+    <!-- HEADER MESSAGE -->
+    <div style="color: #1A365D; font-size: 14px; margin-bottom: 20px; text-align: center;">
+      <strong>A message by {{name}} has been received.</strong>
+      <div style="color: #2D3748; font-size: 12px; margin-top: 5px;">Kindly respond at your earliest convenience.</div>
+    </div>
+    
+    <!-- DIVIDER -->
+    <div style="margin: 20px 0; padding: 15px 0; border-top: 1px dashed #E2E8F0; border-bottom: 1px dashed #E2E8F0;"></div>
+    
+    <!-- MAIN CONTENT TABLE - RESPONSIVE -->
+    <table role="presentation" style="width: 100%; border-collapse: collapse;">
+      <tr>
+        <!-- AVATAR COLUMN -->
+        <td style="vertical-align: top; width: 60px; padding-right: 15px; text-align: center;">
+          <div style="padding: 8px; background-color: #E8F4FF; border-radius: 50%; font-size: 28px; display: inline-block;">
+            👤
+          </div>
+        </td>
+        
+        <!-- CONTENT COLUMN -->
+        <td style="vertical-align: top; padding-right: 10px;">
+          <!-- NAME & TIME -->
+          <div style="color: #2c3e50; font-size: 16px; font-weight: bold; margin-bottom: 3px;">
+            {{name}}
+          </div>
+          <div style="color: #999; font-size: 12px; margin-bottom: 15px;">
+            {{time}}
+          </div>
+          
+          <!-- DETAILS TABLE -->
+          <table role="presentation" style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+            <tr>
+              <td style="padding: 8px 0; border-bottom: 1px solid #E2E8F0; font-weight: bold; color: #1A365D; width: 30%; font-size: 13px;">
+                Name:
+              </td>
+              <td style="padding: 8px 0; padding-left: 10px; border-bottom: 1px solid #E2E8F0; color: #2D3748; font-size: 13px;">
+                {{name}}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; border-bottom: 1px solid #E2E8F0; font-weight: bold; color: #1A365D; font-size: 13px;">
+                Email:
+              </td>
+              <td style="padding: 8px 0; padding-left: 10px; border-bottom: 1px solid #E2E8F0; color: #2D3748; font-size: 13px; word-break: break-all;">
+                {{email}}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; font-weight: bold; color: #1A365D; font-size: 13px;">
+                Phone:
+              </td>
+              <td style="padding: 8px 0; padding-left: 10px; color: #2D3748; font-size: 13px;">
+                {{phone}}
+              </td>
+            </tr>
+          </table>
+          
+          <!-- MESSAGE BOX -->
+          <div style="margin-top: 15px; padding: 15px; background-color: #F7FAFC; border-left: 4px solid #00A3FF; border-radius: 5px;">
+            <div style="color: #666; font-size: 11px; margin-bottom: 8px; text-transform: uppercase; font-weight: bold;">
+              Message:
+            </div>
+            <p style="font-size: 14px; color: #2D3748; margin: 0; line-height: 1.6; word-wrap: break-word;">
+              {{message}}
+            </p>
+          </div>
+        </td>
+      </tr>
+    </table>
+    
+    <!-- FOOTER -->
+    <div style="margin-top: 20px; padding-top: 15px; border-top: 1px dashed #E2E8F0; text-align: center; color: #999; font-size: 11px;">
+      <p style="margin: 0;">© 2026 Bridgely. All rights reserved.</p>
+    </div>
+  </div>
+</div>
+
+<!-- RESPONSIVE STYLES (for email clients that support media queries) -->
+<style>
+  @media screen and (max-width: 480px) {
+    table {
+      width: 100% !important;
+    }
+    td {
+      display: block !important;
+      width: 100% !important;
+      text-align: left !important;
+      padding-left: 0 !important;
+    }
+    td[style*="vertical-align: top"] {
+      padding-right: 0 !important;
+      padding-bottom: 10px !important;
+      text-align: center !important;
+    }
+  }
+</style>

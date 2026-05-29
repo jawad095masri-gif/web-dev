@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us</title>
+    <link rel="stylesheet" href="../css/contact.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+ <header>
+        <div class = "container">
+            <div class = "logo">
+                <img src="../img/logo.png" alt="logo">
+            </div>
+            <div class="navitems" >
+                <a href="../html/Home.html">Home</a>
+                <a href="#about">About Us</a>
+                <a href="../html/contact.html">Contact Us</a>
+            </div>
+            <div class = "rightnav">
+                <a href="../html/signandlog.html">Try Now</a>
+            </div>
+        </div>
+    </header>
+<body>
+    <div class = "contact-container">
+        <form class="contact-form-wrapper">
+            <h1>Contact Us</h1>
+            <h6>Enter your name :</h6>
+            <input type="text" placeholder="Your Name" class="contact-input" required>
+            <h6>Enter your email :</h6>
+            <input type="email" placeholder="Your Email" class="contact-input" required>
+            <h6>Enter your phone number :</h6>
+            <input type="tel" placeholder="Your Phone Number" class="contact-input" required>
+            <h6>Enter your message :</h6>
+            <textarea placeholder="Your Message" class="contact-textarea" required></textarea>
+            <button type="submit" class="contact-button">Send Message</button>
+        </form>
+    </div>
+
+<footer class="footer">
+
+    <div class="footer-container">
+
+        <!-- BRAND -->
+        <div class="footer-brand">
+            <img src="../img/logo.png" alt="logo">
+            <p>
+                Bridgely is a trusted B2B marketplace connecting businesses with verified service providers through secure tenders and professional collaboration tools.
+            </p>
+
+            <div class="footer-socials">
+                <i class="fa-brands fa-facebook"></i>
+                <i class="fa-brands fa-linkedin"></i>
+                <i class="fa-brands fa-x-twitter"></i>
+                <i class="fa-brands fa-instagram"></i>
+            </div>
+        </div>
+
+        <!-- LINKS -->
+        <div class="footer-links">
+            <h3>Platform</h3>
+            <a href="#features">Features</a>
+            <a href="#about">About Us</a>
+            <a href="#help">How It Works</a>
+            <a href="#benefits">Benefits</a>
+        </div>
+
+        <div class="footer-links">
+            <h3>Company</h3>
+            <a href="#">Careers</a>
+            <a href="../html/contact.html">Contact</a>
+            <a href="#">Support</a>
+            <a href="#">Privacy Policy</a>
+        </div>
+
+        <!-- NEWSLETTER -->
+        <div class="footer-newsletter">
+            <h3>Stay Updated</h3>
+            <p>Subscribe to get updates about new tenders and features.</p>
+
+            <div class="newsletter-box">
+                <input type="email" placeholder="Enter your email">
+                <button>Subscribe</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 Bridgely. All rights reserved.</p>
+    </div>
+
+</footer>
+
+<!-- Email.js Library - Updated CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/index.min.js"></script>
+
+<!-- Contact Form Script -->
+<script src="../javascript/contact.js"></script>
+             
+</body>
+</html>
