@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Us</title>
-    <link rel="stylesheet" href="../static/css/contact.css">
+    <link rel="stylesheet" href="/static/css/contact.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
  <header>
         <div class = "container">
             <div class = "logo">
-                <img src="../static/img/logo.png" alt="logo">
+                <img src="/static/img/logo.png" alt="logo">
             </div>
             <div class="navitems" >
                 <a href="/">Home</a>
@@ -24,16 +24,16 @@
     </header>
 <body>
     <div class = "contact-container">
-        <form class="contact-form-wrapper">
+        <form class="contact-form-wrapper" id="contactForm">
             <h1>Contact Us</h1>
             <h6>Enter your name :</h6>
-            <input type="text" placeholder="Your Name" class="contact-input" required>
+            <input type="text" id="user_name" placeholder="Your Name" class="contact-input" required>
             <h6>Enter your email :</h6>
-            <input type="email" placeholder="Your Email" class="contact-input" required>
+            <input type="email" id="user_email" placeholder="Your Email" class="contact-input" required>
             <h6>Enter your phone number :</h6>
-            <input type="tel" placeholder="Your Phone Number" class="contact-input" required>
+            <input type="tel" id="user_phone" placeholder="Your Phone Number" class="contact-input" required>
             <h6>Enter your message :</h6>
-            <textarea placeholder="Your Message" class="contact-textarea" required></textarea>
+            <textarea id="message" placeholder="Your Message" class="contact-textarea" required></textarea>
             <button type="submit" class="contact-button">Send Message</button>
         </form>
     </div>
@@ -44,7 +44,7 @@
 
         <!-- BRAND -->
         <div class="footer-brand">
-            <img src="../static/img/logo.png" alt="logo">
+            <img src="/static/img/logo.png" alt="logo">
             <p>
                 Bridgely is a trusted B2B marketplace connecting businesses with verified service providers through secure tenders and professional collaboration tools.
             </p>
@@ -94,6 +94,7 @@
 </footer>
  
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/index.min.js"></script>
+<script src="/static/javascript/contact.js"></script>
              
 </body>
 </html>
