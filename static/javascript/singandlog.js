@@ -32,3 +32,18 @@ signupTab.addEventListener("click", () => {
   signupForm.classList.add("active");
   loginForm.classList.remove("active");
 });
+
+// Clear form inputs on submit
+loginForm.addEventListener("submit", () => {
+  setTimeout(() => {
+    loginForm.reset();
+    signupForm.reset();
+  }, 100);
+});
+
+signupForm.addEventListener("submit", () => {
+  setTimeout(() => {
+    loginForm.reset();
+    signupForm.reset();
+  }, 100);
+});

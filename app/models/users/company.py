@@ -1,6 +1,5 @@
-from flask_sqlalchemy import SQLAlchemy
+from app.extensions import db
 
-db = SQLAlchemy()
 
 class Companyprofile(db.Model):
     id = db.Column(db.Integer, primary_key=True)

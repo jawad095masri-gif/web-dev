@@ -45,9 +45,9 @@
       <div class="form-wrapper">
 
         <!-- Login Form -->
-        <form id="loginForm" class="form active">
-          <input type="email" placeholder="Email or Username" required>
-          <input type="password" placeholder="Password" required>
+        <form id="loginForm" class="form active" action="/auth/login" method="POST">
+          <input type="email" placeholder="Email or Username" required name="email">
+          <input type="password" placeholder="Password" required name="password">
 
           <div class="form-footer">
             <label class="checkbox-field">
@@ -59,15 +59,17 @@
 
           <div class="form-spacer"></div>
 
-          <button type="submit">Login</button>
+          <button type="submit" name="action" value="login">Login</button>
         </form>
 
         <!-- Sign Up Form -->
-        <form id="signupForm" class="form">
-          <input type="text" placeholder="Username" required>
-          <input type="email" placeholder="Email" required>
-          <input type="password" placeholder="Password" required>
-          <button type="submit">Sign Up</button>
+        <form id="signupForm" class="form" action="/auth/signup" method="POST">
+          <input type="text" placeholder="Username" required name="username" >
+          <input type="email" placeholder="Email" required name="email">
+          <input type="password" placeholder="Password" required name="password"  >
+          <button type="submit" name="action" value="sign">
+          Sign Up
+          </button>
         </form>
 
       </div>

@@ -1,7 +1,6 @@
 
-from flask_sqlalchemy import SQLAlchemy
+from app.extensions import db
 
-db = SQLAlchemy()
 
 class Service(db.Model):
     id = db.Column(db.Integer, primary_key=True)

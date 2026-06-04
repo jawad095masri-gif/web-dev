@@ -1,5 +1,6 @@
-from flask_sqlalchemy import SQLAlchemy
-db = SQLAlchemy()
+from app.extensions import db
+
+
 class free_lanceprofile(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), unique=True, nullable=False)

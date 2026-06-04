@@ -1,8 +1,7 @@
 import enum
-from flask_sqlalchemy import SQLAlchemy
-from app.association import user_services
+from app.extensions import db, user_services
 
-db = SQLAlchemy()
+
 class UserRole(enum.Enum):
     ADMIN = "admin"
     COMPANY = "company"

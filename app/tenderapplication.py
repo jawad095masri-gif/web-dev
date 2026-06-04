@@ -1,7 +1,7 @@
-from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
+from app.extensions import db
 
-db = SQLAlchemy()
+
 class TenderApplication(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
