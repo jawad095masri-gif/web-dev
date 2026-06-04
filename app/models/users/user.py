@@ -14,11 +14,7 @@ class User(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
 
     password = db.Column(db.String(120), nullable=False)
-    services = db.relationship(
-    "Service",
-    secondary=user_services,
-    backref="users"
-)
+    
 
 
     role = db.Column(

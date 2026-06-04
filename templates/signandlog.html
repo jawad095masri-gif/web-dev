@@ -5,10 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign and Log</title>
+
   <link rel="stylesheet" href="/static/css/signandlog.css">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -22,30 +25,27 @@
   </div>
 
   <div class="container">
-    <!-- Logo -->
+
     <div class="logo">
       <img src="/static/img/logo.png" alt="logo">
     </div>
 
-    <!-- Title -->
     <div class="text">
       <h1>Welcome to Your Bridgely Portal</h1>
     </div>
 
-    <!-- Main Card -->
     <div class="wrapper">
 
-      <!-- Navigation Tabs -->
       <div class="navbar">
         <button class="tab active" id="loginTab">Login</button>
         <button class="tab" id="signupTab">Sign Up</button>
       </div>
 
-      <!-- Forms -->
       <div class="form-wrapper">
 
-        <!-- Login Form -->
-        <form id="loginForm" class="form active" action="/auth/login" method="POST">
+        <!-- LOGIN -->
+        <form id="loginForm" class="form active" method="POST">
+
           <input type="email" placeholder="Email or Username" required name="email">
           <input type="password" placeholder="Password" required name="password">
 
@@ -59,25 +59,42 @@
 
           <div class="form-spacer"></div>
 
-          <button type="submit" name="action" value="login">Login</button>
+          <button type="submit" name="action" value="login">
+            Login
+          </button>
+
         </form>
 
-        <!-- Sign Up Form -->
-        <form id="signupForm" class="form" action="/auth/signup" method="POST">
-          <input type="text" placeholder="Username" required name="username" >
+        <!-- SIGNUP -->
+        <form id="signupForm" class="form" method="POST">
+
+          <input type="text" placeholder="Username" required name="username">
           <input type="email" placeholder="Email" required name="email">
-          <input type="password" placeholder="Password" required name="password"  >
-          <button type="submit" name="action" value="sign">
-          Sign Up
+          <input type="password" placeholder="Password" required name="password">
+
+          <button type="submit" name="action" value="register">
+            Sign Up
           </button>
+
         </form>
 
       </div>
-
     </div>
-
   </div>
 
+  <!-- FLASH MESSAGES -->
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+        <div class="flash-message">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
 </body>
+
 <script src="/static/javascript/singandlog.js"></script>
+
 </html>
