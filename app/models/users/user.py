@@ -20,7 +20,7 @@ class User(db.Model):
     role = db.Column(
         db.Enum(UserRole),
         nullable=False,
-        default=UserRole.FREELANCER
+        default=UserRole.COMPANY
     )
 
     created_at = db.Column(

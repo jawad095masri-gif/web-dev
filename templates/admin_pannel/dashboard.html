@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+
+    <link rel="stylesheet" href="../../static/css/admin/dashboard.css">
+</head>
+
+<body>
+
+    
+ 
+        <nav class="sidebar">
+
+            <img src="../../static/img/logo.png" class="logo" alt="Logo">
+
+            <a href="/admin" class="nav-link">Dashboard</a>
+
+            <a href="/admin/verifications" class="nav-link">Company Verifications</a>
+
+            <a href="/admin/users" class="nav-link">User Management</a>
+
+            <a href="/admin/services" class="nav-link">Services</a>
+
+            <a href="/admin/tenders" class="nav-link">Tender Control</a>
+
+            <a href="/logout" class="nav-link">Logout</a>
+
+        </nav>
+
+      
+ 
+    <main class="main">
+
+    <!-- HEADER -->
+    <div class="topbar">
+        <h1>Dashboard</h1>
+        <div class="user-box">Admin</div>
+    </div>
+
+    <!-- STATS CARDS -->
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Users</h3>
+            <p>{{ total_users }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Companies</h3>
+            <p>{{ total_companies }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Services</h3>
+            <p>{{ total_services }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Pending Verifications</h3>
+            <p>{{ pending_tenders }}</p>
+        </div>
+
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="section">
+
+        <h2>Quick Actions</h2>
+
+        <div class="actions">
+
+            <button class="btn">View Users</button>
+            <button class="btn">Manage Services</button>
+            <button class="btn">Check Tenders</button>
+            <button class="btn">Verify Companies</button>
+
+        </div>
+
+    </div>
+
+    <!-- ACTIVITY TABLE -->
+    <div class="table-section">
+
+        <h2>Recent Activity</h2>
+
+        <table>
+            <tr>
+                <th>User</th>
+                <th>Action</th>
+                <th>Status</th>
+            </tr>
+
+            <tr>
+                <td>Ali</td>
+                <td>Signed Up</td>
+                <td>Active</td>
+            </tr>
+
+            <tr>
+                <td>Company X</td>
+                <td>Requested Verification</td>
+                <td>Pending</td>
+            </tr>
+
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+
+</html>
