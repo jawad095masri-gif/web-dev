@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Verification Requests</title>
+
+    <script src="../static/javascript/chooserol.js"></script>
+    <link rel="stylesheet" href="../static/css/chooserole.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1 class="title">Choose Your Role</h1>
+
+    <!-- FORM START -->
+    <form action="/roles" method="POST">
+
+        <select id="role_user" name="role">
+            <option value="company">Company</option>
+            <option value="freelancer">Individual</option>
+        </select>
+
+        <h2 id="skillBox">What is your skill?</h2>
+        <h2 id="companyBox">What does your company work on?</h2>
+
+        <input type="text" name="answer" placeholder="Enter your answer">
+
+        <button class="submit-btn" type="submit">
+            Submit
+        </button>
+
+    </form>
+    <!-- FORM END -->
+
+</div>
+
+</body>
+</html>

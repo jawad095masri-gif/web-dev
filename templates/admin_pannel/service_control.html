@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Services Management</title>
+
+    <link rel="stylesheet" href="../../static/css/admin/service_control.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    {% include 'admin_pannel/sidebar.html' %}
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <h1>Services Management</h1>
+        </div>
+
+        <!-- ADD SERVICE -->
+        <div class="card">
+
+            <h2>Add New Service</h2>
+
+            <form method="POST">
+
+                <input type="text"
+                       name="service_name"
+                       placeholder="Service Name"
+                       required>
+
+                <button type="submit">
+                    Add Service
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- SERVICES TABLE -->
+        <div class="card">
+
+            <h2>All Services</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Service Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for service in services %}
+
+                    <tr>
+                        <td>{{ service.id }}</td>
+                        <td>{{ service.name }}</td>
+
+                        <td>
+                            <button class="delete-btn">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

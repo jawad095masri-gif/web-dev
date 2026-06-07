@@ -19,5 +19,5 @@ def create_app():
     from app.routes.admin import admin_bp
 
     app.register_blueprint(admin_bp)
-
+    
     return app

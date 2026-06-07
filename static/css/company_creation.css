@@ -1,0 +1,129 @@
+:root {
+    --primary: #1A365D;
+    --cyan: #00A3FF;
+    --dark: #2D3748;
+    --light: #F7FAFC;
+    --border: #E5E7EB;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    margin: 0;
+    background: var(--light);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* MAIN CARD */
+.container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.card {
+    width: 600px;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+/* TITLE */
+.title {
+    color: var(--primary);
+    margin-bottom: 20px;
+}
+
+/* LABELS */
+label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+/* INPUT */
+input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+}
+
+input[type="text"]:focus {
+    border-color: var(--cyan);
+}
+
+/* SERVICES GRID */
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+
+    max-height: 250px;
+    overflow-y: auto;
+
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 10px;
+    margin-bottom: 20px;
+}
+
+/* SERVICE CARD */
+.service-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.service-card:hover {
+    border-color: var(--cyan);
+    background: rgba(0, 163, 255, 0.05);
+}
+
+/* CHECKBOX */
+.service-card input {
+    cursor: pointer;
+}
+
+/* SECTION TITLE */
+.section-title {
+    margin-top: 20px;
+    font-size: 16px;
+    color: var(--primary);
+}
+
+/* BUTTON */
+.submit-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.submit-btn:hover {
+    background: var(--cyan);
+}
