@@ -10,14 +10,14 @@ db = SQLAlchemy()
 
 
  
-user_services = db.Table(
-    'user_services',
-    db.Column('user_id', db.Integer, db.ForeignKey('user.id'), primary_key=True),
-    db.Column('service_id', db.Integer, db.ForeignKey('service.id'), primary_key=True)
+company_services = db.Table(
+    'company_services',
+    db.Column('company_id', db.Integer, db.ForeignKey('company.id')),
+    db.Column('service_id', db.Integer, db.ForeignKey('service.id'))
 )
 
 tender_services = db.Table(
     'tender_services',
-    db.Column('tender_id', db.Integer, db.ForeignKey('tender.id'), primary_key=True),
-    db.Column('service_id', db.Integer, db.ForeignKey('service.id'), primary_key=True)
+    db.Column('tender_id', db.Integer, db.ForeignKey('tender.id')),
+    db.Column('service_id', db.Integer, db.ForeignKey('service.id'))
 )

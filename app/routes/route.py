@@ -68,7 +68,7 @@ def roles():
 
             freelancer = free_lanceprofile(
                 skill="",
-                bio="",
+                
                 user_id=user.id
             )
 
@@ -111,5 +111,37 @@ def company_setup():
     return render_template(
         "company_creation.html",
         company=company,
+        services=services
+    )
+@main_bp.route("/freelancer_setup", methods=["GET", "POST"])
+def freelancer_setup():
+
+    freelancer_id = session.get("freelancer_id")
+
+    if not freelancer_id:
+        return "Freelancer not found in session", 400
+
+    freelancer = free_lanceprofile.query.get(freelancer_id)
+
+    services = Service.query.all()
+
+    if request.method == "POST":
+
+        lancer_name = request.form.get("Lancer_name")
+
+      
+        selected_services = request.form.getlist("services")
+
+        freelancer.name = lancer_name 
+   
+        freelancer.services = ",".join(selected_services)
+
+        db.session.commit()
+
+        return redirect(url_for("main.test"))
+
+    return render_template(
+        "freelance_creation.html",
+         company=freelancer,
         services=services
     )

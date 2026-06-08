@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Freelancer Setup</title>
+
+    <link rel="stylesheet" href="../static/css/company_creation.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1 class="title">Create Your Freelancer Profile</h1>
+
+        <form method="POST">
+
+            <!-- COMPANY NAME -->
+            <label>Enter Your Business Name</label>
+            <input type="text" name="Lancer_name" placeholder="Enter company name" required>
+
+            <!-- SERVICES SECTION -->
+            <h2 class="section-title">Select Your Skills </h2>
+
+            <div class="services-grid">
+
+                {% for service in services %}
+
+                <label class="service-card">
+                    <input type="checkbox" name="services" value="{{ service.id }}">
+                    <span>{{ service.name }}</span>
+                </label>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- SUBMIT -->
+            <button type="submit" class="submit-btn">
+                Continue
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>
