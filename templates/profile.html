@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - FreelanceHub</title>
+    <link rel="stylesheet" href="../static/css/main_feed.css">
+    <link rel="stylesheet" href="../static/css/profile.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <a href="/feed">
+                    <i class="fas fa-briefcase"></i> FreelanceHub
+                </a>
+            </div>
+            <div class="navbar-right">
+                <div class="nav-item">
+                    <img src="https://via.placeholder.com/40" alt="Profile" class="profile-avatar">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Profile Layout Container -->
+    <div class="profile-layout-container">
+        
+        <!-- Left Sidebar: Settings Form Block -->
+        <aside class="profile-sidebar-card">
+            <form method="POST"  class="profile-form">
+                
+                <!-- Avatar Setup Block -->
+                <div class="profile-avatar-wrapper">
+                    <div class="avatar-editable">
+                        <img src="https://via.placeholder.com/120" alt="User Avatar" class="large-avatar">
+                        <label class="avatar-upload-trigger" for="avatar-input">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                        <input type="file" id="avatar-input" accept="image/*" style="display: none;">
+                    </div>
+                    <h2>{{ company.company_name }}</h2>
+                    <p class="profile-subtext">Premium Marketplace Member</p>
+                </div>
+
+                <hr class="form-divider">
+
+                <!-- Core Details Block -->
+                <div class="form-section">
+                    <h3>Contact Information</h3>
+                    <div class="input-group">
+                        <label for="phone"><i class="fas fa-phone-alt"></i> Phone Number</label>
+                        <input type="tel" id="phone" name="phone" value="{{ company.phone  }}" placeholder="+961 70 123 456">
+                    </div>
+                </div>
+
+                <!-- Dynamic Services Customizer Block -->
+               <div class="form-section">
+    <h3>My Managed Services</h3>
+
+    <div class="services-management-wrapper">
+
+        <!-- SERVICES FROM DATABASE -->
+        <div class="services-tag-cloud" id="services-container">
+
+            {% if services %}
+                {% for service in services %}
+
+                    <span class="service-chip">
+                        {{ service.name }}
+                        <button type="button" class="remove-chip">&times;</button>
+                    </span>
+
+                {% endfor %}
+            {% else %}
+                <span class="service-chip empty" data-empty="true">
+                    No services yet
+                </span>
+            {% endif %}
+
+        </div>
+
+        <!-- ADD NEW SERVICE -->
+        <div class="add-service-inline">
+            <input type="text" id="new-service-input" placeholder="e.g. Next.js App Design">
+            <button type="button" id="add-service-btn" class="btn btn-secondary">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+
+        <!-- HIDDEN INPUT -->
+        <input type="hidden" id="services-hidden-payload" name="services">
+
+    </div>
+</div>
+                <!-- Social Profiles Sync Links Block -->
+                <div class="form-section">
+    <h3>Social Profiles Alignment</h3>
+
+    <div class="social-input-wrapper">
+
+        <!-- LINKEDIN -->
+        <div class="addon-input-field">
+            <span class="addon-icon linkedin">
+                <i class="fab fa-linkedin-in"></i>
+            </span>
+
+            <input type="url"
+                   name="linkedin"
+                   placeholder="https://linkedin.com/in/username"
+                   value="{{ company.linked_in or '' }}">
+        </div>
+
+        <!-- GITHUB -->
+        <div class="addon-input-field">
+            <span class="addon-icon github">
+                <i class="fab fa-github"></i>
+            </span>
+
+            <input type="url"
+                   name="github"
+                   placeholder="https://github.com/username"
+                   value="{{company.github or '' }}">
+        </div>
+
+        <!-- WEBSITE -->
+        <div class="addon-input-field">
+            <span class="addon-icon website">
+                <i class="fas fa-globe"></i>
+            </span>
+
+            <input type="url"
+                   name="website"
+                   placeholder="https://yourwebsite.com"
+                   value="{{ company.website or '' }}">
+        </div>
+
+    </div>
+</div>
+
+                <button type="submit" class="btn btn-primary btn-full save-profile-btn "value ="Save" name = "action">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </form>
+        </aside>
+
+        <!-- Right Core Container: Tenders Ledger Tab -->
+        <main class="profile-main-content">
+            <div class="tenders-ledger-header">
+                <h2>Our Dashboard Feed Overview</h2>
+                <p>Track, manage and view status for all tenders created by your profile account.</p>
+            </div>
+
+            <!-- Tenders Feed Block Container -->
+            <div class="tender-feed">
+                {% if not tenders %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                    <h2>No active tenders found</h2>
+                    <p>You haven't posted any tenders or job listings on the platform yet.</p>
+                </div>
+                {% else %}
+                    {% for tender in tenders %}
+                    <article class="tender-card">
+                        <div class="card-header">
+                            <div class="company-info">
+                                <div class="company-avatar">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <div class="company-details">
+                                    <h3 class="company-name">{{ tender.title }}</h3>
+                                    <span class="tender-date">
+                                        <i class="fas fa-clock"></i> Posted on {{ tender.created_at.strftime('%b %d, %Y') if tender.created_at else 'Recently' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="card-badge active-status">Active</div>
+                        </div>
+                        <div class="card-body">
+                            <p class="tender-description">{{ tender.description[:180] }}...</p>
+                            <div class="tender-details">
+                                <div class="detail-item">
+                                    <span class="detail-label">Allocated Budget</span>
+                                    <span class="detail-value budget">${{ "{:,.2f}".format(tender.budget) if tender.budget else 'TBD' }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Expiration Limit</span>
+                                    <span class="detail-value deadline">{{ tender.deadline.strftime('%b %d, %Y') if tender.deadline else 'Open' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </main>
+
+    </div>
+
+    <!-- UI Interaction Scripts Module -->
+    <script>
+    const servicesContainer = document.getElementById('services-container');
+    const newServiceInput = document.getElementById('new-service-input');
+    const addServiceBtn = document.getElementById('add-service-btn');
+    const hiddenPayloadInput = document.getElementById('services-hidden-payload');
+
+    function updateHiddenServicesPayload() {
+        const chips = Array.from(servicesContainer.querySelectorAll('.service-chip'));
+
+        const values = chips
+            .filter(chip => !chip.dataset.empty)
+            .map(chip => {
+                const textNode = Array.from(chip.childNodes)
+                    .find(n => n.nodeType === 3);
+                return textNode ? textNode.textContent.trim() : '';
+            })
+            .filter(v => v.length > 0);
+
+        hiddenPayloadInput.value = JSON.stringify(values);
+    }
+
+    function createServiceChip(value) {
+        if (!value || !value.trim()) return;
+
+        const span = document.createElement('span');
+        span.className = 'service-chip';
+
+        const text = document.createTextNode(value.trim() + ' ');
+        span.appendChild(text);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'remove-chip';
+        btn.innerHTML = '&times;';
+
+        btn.addEventListener('click', () => {
+            span.remove();
+            updateHiddenServicesPayload();
+        });
+
+        span.appendChild(btn);
+        servicesContainer.appendChild(span);
+
+        updateHiddenServicesPayload();
+    }
+
+    addServiceBtn.addEventListener('click', () => {
+        createServiceChip(newServiceInput.value);
+        newServiceInput.value = '';
+    });
+
+    newServiceInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addServiceBtn.click();
+        }
+    });
+
+    document.querySelectorAll('.remove-chip').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.target.parentElement.remove();
+            updateHiddenServicesPayload();
+        });
+    });
+
+    updateHiddenServicesPayload();
+</script>
+</body>
+</html>

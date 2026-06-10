@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tender Feed - FreelanceHub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main_feed.css') }}">
+    <!-- Optional: Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <!-- Logo -->
+            <div class="navbar-logo">
+                <a href="/">
+                    <i class="fas fa-briefcase"></i> FreelanceHub
+                </a>
+            </div>
+
+            <!-- Search Bars Group -->
+            <div class="navbar-search-group">
+                <!-- Search Tenders -->
+                 
+                
+                <!-- Search Services -->
+                <div class="navbar-search">
+                    <input type="text" class="search-input" placeholder="Search services...">
+                    <button class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Navigation Items -->
+            <div class="navbar-right">
+                <div class="nav-item">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                </div>
+
+                <div class="nav-item">
+                    <img src="https://via.placeholder.com/40" alt="Profile" class="profile-avatar" onclick="window.location.href='/feed/profile'">
+                </div>
+
+                <!-- Burger Menu (Triggers Right Drawer) -->
+                <button class="burger-menu" aria-label="Toggle Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Overlay Backdrop for Drawer -->
+    <div class="drawer-overlay"></div>
+
+    <!-- Right-Side Navigation Drawer -->
+    <aside class="right-drawer">
+        <div class="drawer-header">
+            <h3>Menu</h3>
+            <button class="drawer-close-btn">&times;</button>
+        </div>
+        <div class="drawer-menu">
+            <a href="#" class="drawer-item active">
+                <i class="fas fa-home"></i> Feed
+            </a>
+            <a href="#" class="drawer-item">
+                <i class="fas fa-bookmark"></i> Saved
+            </a>
+            <a href="#" class="drawer-item">
+                <i class="fas fa-history"></i> Applications
+            </a>
+            <a href="#" class="drawer-item">
+                <i class="fas fa-briefcase"></i> My Tenders
+            </a>
+            <a href="#" class="drawer-item">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Feed Section -->
+        <main class="feed-container">
+            <!-- Empty State -->
+            {% if not tenders %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <h2>No tenders available yet</h2>
+                <p>Check back soon or adjust your filters to find more opportunities</p>
+                <a href="#" class="btn btn-primary">Browse All Tenders</a>
+            </div>
+            {% else %}
+
+            <!-- Tender Posts Feed -->
+            <div class="tender-feed">
+                {% for tender in tenders %}
+                <article class="tender-card">
+                    <!-- Card Header -->
+                    <div class="card-header">
+                        <div class="company-info">
+                            <div class="company-avatar">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="company-details">
+                                <h3 class="company-name">{{ tender.company.company_name }}</h3>
+                                <span class="tender-date">
+                                    <i class="fas fa-clock"></i>
+                                    {{ tender.created_at.strftime('%B %d, %Y') if tender.created_at else 'Recently posted' }}
+                                </span>
+                            </div>
+                        </div>
+                        <button class="card-menu-btn">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </button>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="card-body">
+                        <h2 class="tender-title">{{ tender.title }}</h2>
+                        
+                        <p class="tender-description">
+                            {{ tender.description[:200] }}{% if tender.description|length > 200 %}...{% endif %}
+                        </p>
+
+                        <!-- Tender Details -->
+                        <div class="tender-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Budget:</span>
+                                <span class="detail-value budget">
+                                    {% if tender.budget %}
+                                        ${{ "{:,.2f}".format(tender.budget) }}
+                                    {% else %}
+                                        TBD
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Deadline:</span>
+                                <span class="detail-value deadline">
+                                    {{ tender.deadline.strftime('%b %d, %Y') if tender.deadline else 'Open' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer - Actions -->
+                    <div class="card-footer">
+                        <!-- Apply Button -->
+                        <form method="POST" action="/tender/{{ tender.id }}/apply" class="action-form">
+                            <button type="submit" class="btn btn-primary btn-full">
+                                <i class="fas fa-paper-plane"></i> Apply Now
+                            </button>
+                        </form>
+
+                        <!-- Save Button -->
+                        <form method="POST" action="/tender/{{ tender.id }}/save" class="action-form">
+                            <button type="submit" class="btn btn-secondary btn-full">
+                                <i class="fas fa-bookmark"></i> Save
+                            </button>
+                        </form>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </main>
+
+        <!-- Right Sidebar (Recommendations/Ads) -->
+        <aside class="right-sidebar">
+            <div class="widget">
+                <h3>Trending Categories</h3>
+                <div class="trending-list">
+                    <a href="#" class="trending-item">
+                        <i class="fas fa-code"></i> Web Development
+                    </a>
+                    <a href="#" class="trending-item">
+                        <i class="fas fa-pencil-alt"></i> Copywriting
+                    </a>
+                    <a href="#" class="trending-item">
+                        <i class="fas fa-palette"></i> Design
+                    </a>
+                    <a href="#" class="trending-item">
+                        <i class="fas fa-chart-bar"></i> Marketing
+                    </a>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- JavaScript Module -->
+    <script>
+        const burgerMenuBtn = document.querySelector('.burger-menu');
+        const closeDrawerBtn = document.querySelector('.drawer-close-btn');
+        const rightDrawer = document.querySelector('.right-drawer');
+        const drawerOverlay = document.querySelector('.drawer-overlay');
+
+        function openDrawer() {
+            rightDrawer.classList.add('open');
+            drawerOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Lock main scrolling
+        }
+
+        function closeDrawer() {
+            rightDrawer.classList.remove('open');
+            drawerOverlay.classList.remove('active');
+            document.body.style.overflow = ''; // Unlock scrolling
+        }
+
+        burgerMenuBtn.addEventListener('click', openDrawer);
+        closeDrawerBtn.addEventListener('click', closeDrawer);
+        drawerOverlay.addEventListener('click', closeDrawer);
+    </script>
+</body>
+</html>

@@ -106,7 +106,7 @@ def company_setup():
 
         db.session.commit()
 
-        return redirect(url_for("main.test"))
+        return redirect(url_for("main.feed"))
 
     return render_template(
         "company_creation.html",
@@ -138,10 +138,64 @@ def freelancer_setup():
 
         db.session.commit()
 
-        return redirect(url_for("main.test"))
+        return redirect(url_for("main.feed"))
 
     return render_template(
         "freelance_creation.html",
          company=freelancer,
         services=services
     )
+@main_bp.route("/feed", methods=["GET","POST"])
+def feed():
+    user_id = session.get("user_id")
+    ser = User.query.get(user_id) if user_id else None
+    return render_template("feed.html")
+@main_bp.route("/feed/profile", methods=["GET", "POST"])
+def profile():
+    user_id = session.get("user_id")
+    user = User.query.get(user_id) if user_id else None
+    user_company = Companyprofile.query.filter_by(user_id=user_id).first() if user_id else None
+
+    if request.method == "POST" and user_company:
+        action = request.form.get("action")
+
+        if action == "Save":
+            user_company.phone = request.form.get("phone")
+            user_company.linked_in = request.form.get("linkedin")
+            user_company.website = request.form.get("website")
+            user_company.github = request.form.get("github")
+
+            import json
+            services = request.form.get("services")
+
+            if services:
+                user_company.services = ",".join(json.loads(services))
+
+            db.session.commit()
+
+    service_ids = []
+
+    if user_company and user_company.services:
+        service_ids = [int(x) for x in user_company.services.split(",") if x]
+
+    services = []
+    if service_ids:
+        services = Service.query.filter(Service.id.in_(service_ids)).all()
+
+    return render_template(
+        "profile.html",
+        user=user,
+        company=user_company,
+        services=services
+    )
+        
+       
+     
+
+    if user_company and user_company.services:
+     services_list = []
+     services_list = user_company.services.split(",")
+
+
+    return render_template("profile.html", user=user,company=user_company,services=services_list ) 
+    

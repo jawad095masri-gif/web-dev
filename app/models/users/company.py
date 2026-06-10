@@ -7,3 +7,7 @@ class Companyprofile(db.Model):
     company_name = db.Column(db.String(120), nullable=False)
     services = db.Column(db.Text)
     verified = db.Column(db.Boolean, default=False)
+    phone = db.Column(db.String(20))
+    linked_in = db.Column(db.String(255))
+    website = db.Column(db.String(255))
+    github = db.Column(db.String(255))
