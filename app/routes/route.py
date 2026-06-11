@@ -1,9 +1,19 @@
+import json
 from flask import Blueprint, redirect, render_template, request, session, url_for
 from app.extensions import db
 from app.models.service import Service
 from app.models.users.user import User, UserRole
 from app.models.users.company import Companyprofile
 from app.models.users.freelance import free_lanceprofile
+from app.verification_req  import VerificationRequest
+import os
+from werkzeug.utils import secure_filename
+
+UPLOAD_FOLDER = 'app/static/uploads/verification_docs'
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 main_bp = Blueprint("main", __name__)
 
 
@@ -20,92 +30,72 @@ def contact():
 @main_bp.route("/test")
 def test():
     return render_template("test.html")
+
+
 @main_bp.route("/roles", methods=["GET", "POST"])
 def roles():
-
     if request.method == "POST":
-
         user_id = session.get("user_id")
-
         if not user_id:
             return "Not logged in", 401
 
         user = User.query.get(user_id)
-
         if not user:
             return "User not found", 404
 
         role = request.form.get("role")
-
         if not role:
             return "Role is required", 400
 
-        # =========================
-        # COMPANY FLOW
-        # =========================
+       
         if role == "company":
-
             user.role = UserRole.COMPANY
-
             company = Companyprofile(
                 company_name="",
                 user_id=user.id
             )
-
             db.session.add(company)
             db.session.commit()
 
             session["company_id"] = company.id
-
             return redirect(url_for("main.company_setup"))
-
-        # =========================
-        # FREELANCER FLOW
-        # =========================
+ 
         elif role == "freelancer":
-
             user.role = UserRole.FREELANCER
-
             freelancer = free_lanceprofile(
                 skill="",
-                
                 user_id=user.id
             )
-
             db.session.add(freelancer)
             db.session.commit()
 
             session["freelancer_id"] = freelancer.id
-
             return redirect(url_for("main.freelancer_setup"))
 
         else:
             return "Invalid role", 400
 
     return render_template("chooserole.html")
+
+
 @main_bp.route("/company_setup", methods=["GET", "POST"])
 def company_setup():
-
     company_id = session.get("company_id")
-
     if not company_id:
         return "Company not found in session", 400
 
     company = Companyprofile.query.get(company_id)
-
     services = Service.query.all()
 
     if request.method == "POST":
-
         company_name = request.form.get("company_name")
         selected_services = request.form.getlist("services")
 
-         
         company.company_name = company_name
+        
         company.services = ",".join(selected_services)
 
         db.session.commit()
-
         return redirect(url_for("main.feed"))
 
     return render_template(
@@ -113,43 +103,41 @@ def company_setup():
         company=company,
         services=services
     )
+
+
 @main_bp.route("/freelancer_setup", methods=["GET", "POST"])
 def freelancer_setup():
-
     freelancer_id = session.get("freelancer_id")
-
     if not freelancer_id:
         return "Freelancer not found in session", 400
 
     freelancer = free_lanceprofile.query.get(freelancer_id)
-
     services = Service.query.all()
 
     if request.method == "POST":
-
         lancer_name = request.form.get("Lancer_name")
-
-      
         selected_services = request.form.getlist("services")
 
         freelancer.name = lancer_name 
-   
         freelancer.services = ",".join(selected_services)
-
         db.session.commit()
 
         return redirect(url_for("main.feed"))
 
     return render_template(
         "freelance_creation.html",
-         company=freelancer,
+        company=freelancer,
         services=services
     )
+
+
 @main_bp.route("/feed", methods=["GET","POST"])
 def feed():
     user_id = session.get("user_id")
     ser = User.query.get(user_id) if user_id else None
     return render_template("feed.html")
+
+
 @main_bp.route("/feed/profile", methods=["GET", "POST"])
 def profile():
     user_id = session.get("user_id")
@@ -165,37 +153,77 @@ def profile():
             user_company.website = request.form.get("website")
             user_company.github = request.form.get("github")
 
-            import json
-            services = request.form.get("services")
-
-            if services:
-                user_company.services = ",".join(json.loads(services))
+            services_json = request.form.get("services")
+            if services_json:
+                try:
+                    
+                    parsed_ids = json.loads(services_json)
+                   
+                    user_company.services = ",".join([str(id_val) for id_val in parsed_ids if str(id_val).isdigit()])
+                except json.JSONDecodeError:
+                    pass
 
             db.session.commit()
+            return redirect(url_for("main.profile"))
 
+   
     service_ids = []
-
     if user_company and user_company.services:
-        service_ids = [int(x) for x in user_company.services.split(",") if x]
-
+        service_ids = [int(x) for x in user_company.services.split(",") if x.strip().isdigit()]
+ 
     services = []
     if service_ids:
         services = Service.query.filter(Service.id.in_(service_ids)).all()
+
+   
+    all_master_services = Service.query.all()
 
     return render_template(
         "profile.html",
         user=user,
         company=user_company,
-        services=services
+        services=services,
+        all_master_services=all_master_services   
     )
-        
-       
-     
+@main_bp.route("/verification-portal", methods=["GET", "POST"])
+def verification_portal():
+    user_id = session.get("user_id")
+    if not user_id:
+        return "Not logged in", 401
 
-    if user_company and user_company.services:
-     services_list = []
-     services_list = user_company.services.split(",")
+    company = Companyprofile.query.filter_by(user_id=user_id).first()
+    if not company:
+        return "Company profile required for this verification type.", 403
 
+    if request.method == "POST":
+        if 'document_photo' not in request.files:
+            return "No file selected", 400
+            
+        file = request.files['document_photo']
+        message_text = request.form.get("message", "")
 
-    return render_template("profile.html", user=user,company=user_company,services=services_list ) 
-    
+        if file.filename == '':
+            return "No file selected", 400
+
+        if file and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            unique_filename = f"comp_{company.id}_{filename}"
+            
+            os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+            
+            file_path = os.path.join(UPLOAD_FOLDER, unique_filename)
+            file.save(file_path)
+
+            new_request = VerificationRequest(
+                company_id=company.id,
+                document_photo=f"static/uploads/verification_docs/{unique_filename}",  
+                message=message_text,
+                status="pending" 
+            )
+
+            db.session.add(new_request)
+            db.session.commit()
+ 
+            return redirect(url_for("main.profile"))
+
+    return render_template("verification_apply.html")
