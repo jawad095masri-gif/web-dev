@@ -9,7 +9,7 @@ from app.verification_req  import VerificationRequest
 import os
 from werkzeug.utils import secure_filename
 
-UPLOAD_FOLDER = 'app/static/uploads/verification_docs'
+UPLOAD_FOLDER = "../../static/uploads/verification_docs"
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
 
 def allowed_file(filename):
@@ -168,6 +168,7 @@ def profile():
 
    
     service_ids = []
+    
     if user_company and user_company.services:
         service_ids = [int(x) for x in user_company.services.split(",") if x.strip().isdigit()]
  

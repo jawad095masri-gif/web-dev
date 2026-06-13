@@ -36,7 +36,7 @@ def services_control():
 
         return redirect(url_for("admin.services_control"))
 
-    # VIEW SERVICES (GET)
+    
     services = Service.query.all()
 
     return render_template(
