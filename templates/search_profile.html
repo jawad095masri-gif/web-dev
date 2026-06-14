@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Search Results - FreelanceHub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Colors */
+            --primary-color: #0066cc;
+            --primary-hover: #0052a3;
+            --secondary-color: #f0f2f5;
+            --secondary-hover: #e4e6eb;
+            --text-primary: #1c1e21;
+            --text-secondary: #65676b;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --white: #ffffff;
+            --background: #f0f2f5;
+            
+            /* Spacing */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+
+            /* Typography */
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-size-sm: 0.875rem;
+            --font-size-md: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.25rem;
+            
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+        }
+
+        /* Global Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding-top: 60px; /* Space for fixed navbar */
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Navbar Layout */
+        .navbar {
+            background-color: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar-container {
+            max-width: 1250px;
+            margin: 0 auto;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-md);
+        }
+
+        .navbar-logo {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Search Group Component */
+        .navbar-search-group {
+            flex: 0 1 450px;
+            margin: 0 var(--spacing-md);
+        }
+
+        .navbar-search {
+            background-color: var(--secondary-color);
+            border-radius: var(--radius-full);
+            padding: 4px var(--spacing-md);
+            transition: background-color var(--transition-fast);
+        }
+
+        .navbar-search:focus-within {
+            background-color: var(--white);
+            box-shadow: inset 0 0 0 2px var(--primary-color);
+        }
+
+        .navbar-search form {
+            display: flex;
+            width: 100%;
+            align-items: center;
+        }
+
+        .search-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: var(--spacing-sm);
+            font-size: var(--font-size-sm);
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .search-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: var(--spacing-sm);
+        }
+
+        .search-btn:hover {
+            color: var(--primary-color);
+        }
+
+        /* Right Nav Utilities */
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Main Content Grid Layout */
+        .results-container {
+            max-width: 700px;
+            margin: var(--spacing-xl) auto;
+            padding: 0 var(--spacing-md);
+        }
+
+        .action-heading-bar {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: var(--font-size-sm);
+            transition: color var(--transition-fast);
+            align-self: flex-start;
+        }
+
+        .btn-back:hover {
+            color: var(--primary-color);
+        }
+
+        .results-title {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* User Profile Match Cards */
+        .results-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .user-card {
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            padding: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: box-shadow var(--transition-fast);
+        }
+
+        .user-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .user-profile-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .user-image-placeholder {
+            width: 52px;
+            height: 52px;
+            border-radius: var(--radius-full);
+            background-color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-xl);
+            color: var(--text-secondary);
+        }
+
+        .user-metadata-title-row {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .user-metadata h3 {
+            font-size: var(--font-size-md);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .verified-badge-icon {
+            color: var(--primary-color);
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .user-metadata p {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .btn-profile-action {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 10px var(--spacing-md);
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            transition: background-color var(--transition-fast);
+        }
+
+        .btn-profile-action:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Empty State */
+        .empty-results-box {
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-xl);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <a href="/">
+                    <i class="fas fa-briefcase"></i> FreelanceHub
+                </a>
+            </div>
+
+            <div class="navbar-search-group">
+                <div class="navbar-search">
+                    <form action="/search/users" method="GET">
+                        <input type="text" name="q" class="search-input" value="{{ query }}" placeholder="Search users or freelancers...">
+                        <button type="submit" class="search-btn">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="navbar-right">
+                <div class="nav-item">
+                    <img src="https://via.placeholder.com/40" alt="Profile" class="profile-avatar" onclick="window.location.href='/feed/profile'">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="results-container">
+        <div class="action-heading-bar">
+            <a href="/" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Back to Main Feed
+            </a>
+            <h2 class="results-title">Search Results for "{{ query }}"</h2>
+        </div>
+
+        {% if not results %}
+            <div class="empty-results-box">
+                <h3>No users found</h3>
+                <p>We couldn't track down any active matches using that criteria.</p>
+            </div>
+        {% else %}
+            <div class="results-list">
+                {% for item in results %}
+                
+                {# Handles whether your backend route sends a raw User model or a custom data dictionary package #}
+                {% set u = item.base if item.base is defined else item %}
+                {% set comp = item.company if item.company is defined else u.company_profile %}
+                {% set free = item.freelancer if item.freelancer is defined else u.freelancer_profile %}
+                
+                <div class="user-card">
+                    <div class="user-profile-info">
+                        <div class="user-image-placeholder">
+                            {% if u.role.value == 'company' %}
+                                <i class="fas fa-building"></i>
+                            {% else %}
+                                <i class="fas fa-user"></i>
+                            {% endif %}
+                        </div>
+                        <div class="user-metadata">
+                            <div class="user-metadata-title-row">
+                                <h3>
+                                    {# Safely extraction matching your exact DB model property keys #}
+                                    {% if u.role.value == 'company' and comp %}
+                                        {{ comp.company_name }}
+                                    {% elif u.role.value == 'freelancer' and free %}
+                                        {{ free.name if free.name else u.username }}
+                                    {% else %}
+                                        {{ u.username }}
+                                    {% endif %}
+                                </h3>
+                                
+                                {# VERIFICATION ITEM: Only present if company is verified in DB #}
+                                {% if u.role.value == 'company' and comp and comp.verified %}
+                                <span class="verified-badge-icon" title="Verified Company Account">
+                                    <i class="fas fa-check-circle"></i>
+                                </span>
+                                {% endif %}
+                            </div>
+                            
+                            {# ACCURATE ACCOUNT TYPES: Checked dynamically against UserRole enum strings #}
+                            <p>
+                                {% if u.role.value == 'company' %}
+                                    <span style="color: #2b8a3e; font-weight: 500;">Company Account</span>
+                                {% elif u.role.value == 'freelancer' %}
+                                    <span style="color: #e67e22; font-weight: 500;">Freelancer Account</span>
+                                {% else %}
+                                    <span style="color: #65676b;">{{ u.role.value | capitalize }} Account</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <a href="/user/click/{{ u.id }}" class="btn-profile-action">
+                        View Profile
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>

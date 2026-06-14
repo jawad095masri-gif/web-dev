@@ -1,13 +1,12 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifications</title>
-    <link rel="stylesheet" href="../../static/css/admin/dashboard.css">
+    <title>Admin - Company Verifications</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-
 <body>
 
 {% include 'admin_pannel/sidebar.html' %}
@@ -20,118 +19,139 @@
             <span></span>
             <span></span>
         </button>
-        <h1>Company Verifications</h1>
+        <h1>Company Verifications Panel</h1>
     </div>
 
     <div class="table-section">
-        <h2>Pending Verification Requests</h2>
+        <h2><i class="fas fa-hourglass-half" style="color: #f59f00; margin-right: 8px;"></i> Pending Verification Requests</h2>
         <table>
-            <tr>
-                <th>Company</th>
-                <th>Document</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-
-            {% for company in pending_companies %}
-            <tr>
-                <td>{{ company.company_name }}</td>
-                <td>
-                    {% if company.document %}
-                    <a href="{{ url_for('static', filename='uploads/verification_docs/' + company.document) }}" target="_blank">View Document</a>
-                    {% else %}
-                    No document
-                    {% endif %}
-                </td>
-                <td>Pending</td>
-                <td>
-                    <form method="POST" class="verify-actions">
-                        <input type="hidden" name="company_id" value="{{ company.id }}">
-                        <button type="submit" name="action" value="approve" class="btn btn-approve">Approve</button>
-                        <button type="submit" name="action" value="reject" class="btn btn-reject">Reject</button>
-                    </form>
-                </td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="4">No pending verification requests.</td>
-            </tr>
-            {% endfor %}
-
+            <thead>
+                <tr>
+                    <th>Company Name</th>
+                    <th>Submitted Note</th>
+                    <th>Document Path File</th>
+                    <th>Status Badge</th>
+                    <th>Action Controls</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in pending_companies %}
+                {% set company_record = Companyprofile.query.get(req.company_id) %}
+                <tr>
+                    <td><strong>{{ company_record.company_name if company_record else 'Unknown Company' }}</strong></td>
+                    <td><em style="color: #6c757d;">{{ req.message or 'No additional notes provided.' }}</em></td>
+                    <td>
+                        {% if req.document_photo %}
+                        <a href="{{ url_for('static', filename=req.document_photo.replace('static/', '')) }}" target="_blank" class="btn-link">
+                            <i class="fas fa-external-link-alt"></i> View Document
+                        </a>
+                        {% else %}
+                        <span style="color: #dc3545;">Missing File</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge status-pending" style="background: #fff9db; color: #f08c00; padding: 4px 8px; border-radius: 4px; font-weight: 600; font-size: 0.85rem;">Pending Review</span></td>
+                    <td>
+                        <form method="POST" class="verify-actions" style="display: flex; gap: 8px; margin: 0;">
+                            <input type="hidden" name="company_id" value="{{ req.id }}">
+                            <button type="submit" name="action" value="approve" class="btn btn-approve" style="background-color: #2b8a3e; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">Approve</button>
+                            <button type="submit" name="action" value="reject" class="btn btn-reject" style="background-color: #c92a2a; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #868e96; padding: 20px;">No pending verification requests currently in queue.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
         </table>
     </div>
 
-    <div class="table-section">
-        <h2>Verified Companies</h2>
+    <div class="table-section" style="margin-top: 40px;">
+        <h2><i class="fas fa-check-circle" style="color: #2b8a3e; margin-right: 8px;"></i> Verified Profiles</h2>
         <table>
-            <tr>
-                <th>Company</th>
-                <th>Document</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-
-            {% for company in verified_companies %}
-            <tr>
-                <td>{{ company.company_name }}</td>
-                <td>
-                    {% if company.document %}
-                    <a href="{{ url_for('static', filename='uploads/verification_docs/' + company.document) }}" target="_blank">View Document</a>
-                    {% else %}
-                    No document
-                    {% endif %}
-                </td>
-                <td>Verified</td>
-                <td>
-                    <form method="POST" class="verify-actions">
-                        <input type="hidden" name="company_id" value="{{ company.id }}">
-                        <button type="submit" name="action" value="revoke" class="btn btn-reject">Revoke</button>
-                    </form>
-                </td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="4">No verified companies yet.</td>
-            </tr>
-            {% endfor %}
-
+            <thead>
+                <tr>
+                    <th>Company Name</th>
+                    <th>Submitted Note</th>
+                    <th>Document Path File</th>
+                    <th>Status Badge</th>
+                    <th>Action Controls</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in verified_companies %}
+                {% set company_record = Companyprofile.query.get(req.company_id) %}
+                <tr>
+                    <td><strong>{{ company_record.company_name if company_record else 'Unknown Company' }}</strong></td>
+                    <td><em style="color: #6c757d;">{{ req.message or 'N/A' }}</em></td>
+                    <td>
+                        {% if req.document_photo %}
+                        <a href="{{ url_for('static', filename=req.document_photo.replace('static/', '')) }}" target="_blank" class="btn-link">
+                            <i class="fas fa-external-link-alt"></i> View Document
+                        </a>
+                        {% else %}
+                        <span>No Document</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge status-verified" style="background: #ebfbee; color: #2b8a3e; padding: 4px 8px; border-radius: 4px; font-weight: 600; font-size: 0.85rem;">Verified</span></td>
+                    <td>
+                        <form method="POST" class="verify-actions" style="margin: 0;">
+                            <input type="hidden" name="company_id" value="{{ req.id }}">
+                            <button type="submit" name="action" value="revoke" class="btn btn-reject" style="background-color: #e03131; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">Revoke Status</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #868e96; padding: 20px;">No verified business accounts exist yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
         </table>
     </div>
 
-    <div class="table-section">
-        <h2>Rejected Companies</h2>
+    <div class="table-section" style="margin-top: 40px; margin-bottom: 40px;">
+        <h2><i class="fas fa-times-circle" style="color: #c92a2a; margin-right: 8px;"></i> Rejected Profiles Ledger</h2>
         <table>
-            <tr>
-                <th>Company</th>
-                <th>Document</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-
-            {% for company in rejected_companies %}
-            <tr>
-                <td>{{ company.company_name }}</td>
-                <td>
-                    {% if company.document %}
-                    <a href="{{ url_for('static', filename='uploads/verification_docs/' + company.document) }}" target="_blank">View Document</a>
-                    {% else %}
-                    No document
-                    {% endif %}
-                </td>
-                <td>Rejected</td>
-                <td>
-                    <form method="POST" class="verify-actions">
-                        <input type="hidden" name="company_id" value="{{ company.id }}">
-                        <button type="submit" name="action" value="revoke" class="btn btn-approve">Reconsider</button>
-                    </form>
-                </td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="4">No rejected companies.</td>
-            </tr>
-            {% endfor %}
-
+            <thead>
+                <tr>
+                    <th>Company Name</th>
+                    <th>Submitted Note</th>
+                    <th>Document Path File</th>
+                    <th>Status Badge</th>
+                    <th>Action Controls</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in rejected_companies %}
+                {% set company_record = Companyprofile.query.get(req.company_id) %}
+                <tr>
+                    <td><strong>{{ company_record.company_name if company_record else 'Unknown Company' }}</strong></td>
+                    <td><em style="color: #6c757d;">{{ req.message or 'N/A' }}</em></td>
+                    <td>
+                        {% if req.document_photo %}
+                        <a href="{{ url_for('static', filename=req.document_photo.replace('static/', '')) }}" target="_blank" class="btn-link">
+                            <i class="fas fa-external-link-alt"></i> View Document
+                        </a>
+                        {% else %}
+                        <span>No Document</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge status-rejected" style="background: #fff5f5; color: #c92a2a; padding: 4px 8px; border-radius: 4px; font-weight: 600; font-size: 0.85rem;">Rejected</span></td>
+                    <td>
+                        <form method="POST" class="verify-actions" style="margin: 0;">
+                            <input type="hidden" name="company_id" value="{{ req.id }}">
+                            <button type="submit" name="action" value="revoke" class="btn btn-approve" style="background-color: #1c7ed6; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">Reconsider File</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #868e96; padding: 20px;">No denied profile requests found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
         </table>
     </div>
 

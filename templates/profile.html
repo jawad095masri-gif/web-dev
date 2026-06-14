@@ -7,9 +7,209 @@
     <link rel="stylesheet" href="../static/css/main_feed.css">
     <link rel="stylesheet" href="../static/css/profile.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .verification-banner {
+            background: linear-gradient(135deg, #fff9db 0%, #fff3bf 100%);
+            border: 1px solid #fab005;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .verification-banner-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #868e96;
+        }
+        .verification-banner-content i {
+            color: #f59f00;
+            font-size: 1.25rem;
+        }
+        .verification-banner-content p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #495057;
+        }
+        .verification-banner-content strong {
+            color: #212529;
+        }
+        .verification-link {
+            color: #f59f00;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: 1px solid #f59f00;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        .verification-link:hover {
+            background-color: #f59f00;
+            color: #fff;
+        }
+        .company-title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        .company-title-container h2 {
+            margin: 0;
+        }
+        .verified-icon {
+            color: #0d6efd;
+            font-size: 1.1rem;
+            align-self: center;
+            margin-top: 2px;
+        }
+
+        /* --- FACEBOOK POST STYLE TENDER CREATOR --- */
+        .fb-post-creator {
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e4e6eb;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            padding: 12px 16px;
+            margin-bottom: 24px;
+        }
+        .fb-creator-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f2f5;
+        }
+        .fb-creator-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .fb-creator-heading-text h4 {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #050505;
+            font-weight: 600;
+        }
+        .fb-creator-heading-text span {
+            font-size: 0.8rem;
+            color: #65676b;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .fb-creator-body {
+            padding: 12px 0;
+        }
+        .fb-input-title {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #050505;
+            margin-bottom: 8px;
+        }
+        .fb-input-title::placeholder {
+            color: #65676b;
+        }
+        .fb-input-desc {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 0.95rem;
+            color: #050505;
+            resize: none;
+            min-height: 70px;
+            font-family: inherit;
+        }
+        .fb-input-desc::placeholder {
+            color: #65676b;
+        }
+        .fb-meta-fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 8px 12px;
+            background-color: #f0f2f5;
+            border-radius: 6px;
+            margin-top: 8px;
+        }
+        .fb-meta-item {
+            flex: 1;
+            min-width: 160px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid #ced4da;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+        .fb-meta-item i {
+            color: #65676b;
+            font-size: 0.9rem;
+        }
+        .fb-meta-item input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 0.85rem;
+            color: #495057;
+        }
+        .fb-creator-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1px solid #f0f2f5;
+            margin-top: 8px;
+        }
+        .fb-toolbar-actions {
+            display: flex;
+            gap: 16px;
+            color: #65676b;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .fb-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        .fb-action-btn:hover {
+            background-color: #f2f2f2;
+        }
+        .fb-action-btn.budget-indicator i { color: #45bd62; }
+        .fb-action-btn.calendar-indicator i { color: #f3425f; }
+        .fb-submit-post-btn {
+            background-color: #1877f2;
+            color: #ffffff;
+            border: none;
+            outline: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 8px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .fb-submit-post-btn:hover {
+            background-color: #166fe5;
+        }
+    </style>
 </head>
 <body>
-    <!-- Top Navigation Bar -->
     <nav class="navbar">
         <div class="navbar-container">
             <div class="navbar-logo">
@@ -19,272 +219,297 @@
             </div>
             <div class="navbar-right">
                 <div class="nav-item">
-                    <img src="https://via.placeholder.com/40" alt="Profile" class="profile-avatar">
+                    <img src="{{ url_for('static', filename=company.profile_image if company and company.profile_image else 'uploads/profile_pics/default_profile.png') }}" alt="Profile" class="profile-avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- Profile Layout Container -->
-    <div class="profile-layout-container">
+    <div class="profile-layout-container" style="display: block;">
         
-        <!-- Left Sidebar: Settings Form Block -->
-        <aside class="profile-sidebar-card">
-            <form method="POST" enctype="multipart/form-data" class="profile-form">
-                
-                <!-- Avatar Setup Block -->
-                <div class="profile-avatar-wrapper">
-                    <div class="avatar-editable">
-                        <img src="https://via.placeholder.com/120" alt="User Avatar" class="large-avatar">
-                        <label class="avatar-upload-trigger" for="avatar-input">
-                            <i class="fas fa-camera"></i>
-                        </label>
-                        <input type="file" id="avatar-input" accept="image/*" style="display: none;">
-                    </div>
-                    <h2>{{ company.company_name }}</h2>
-                    <p class="profile-subtext">Premium Marketplace Member</p>
-                </div>
-
-                <hr class="form-divider">
-
-                <!-- Core Details Block -->
-                <div class="form-section">
-                    <h3>Contact Information</h3>
-                    <div class="input-group">
-                        <label for="phone"><i class="fas fa-phone-alt"></i> Phone Number</label>
-                        <input type="tel" id="phone" name="phone" value="{{ company.phone  }}" placeholder="+961 70 123 456">
-                    </div>
-                </div>
-
-                <!-- Verification Document Block -->
-                <div class="form-section">
-                    <h3>Verification Document</h3>
-                    <div class="input-group">
-                        <label for="document"><i class="fas fa-file-alt"></i> Business Registration / License</label>
-                        <input type="file" id="document" name="document" accept=".pdf,.jpg,.jpeg,.png">
-                        {% if company.document %}
-                        <p class="profile-subtext">
-                            Current file:
-                            <a href="{{ url_for('static', filename='uploads/verification_docs/' + company.document) }}" target="_blank">{{ company.document }}</a>
-                        </p>
-                        {% else %}
-                        <p class="profile-subtext">No verification document uploaded yet.</p>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <!-- Dynamic Services Customizer Block -->
-               <div class="form-section">
-    <h3>My Managed Services</h3>
-
-    <div class="services-management-wrapper">
-
-        <!-- SERVICES FROM DATABASE -->
-        <div class="services-tag-cloud" id="services-container">
-
-            {% if services %}
-                {% for service in services %}
-
-                    <span class="service-chip">
-                        {{ service }}
-                        <button type="button" class="remove-chip">&times;</button>
-                    </span>
-
-                {% endfor %}
-            {% else %}
-                <span class="service-chip empty" data-empty="true">
-                    No services yet
-                </span>
-            {% endif %}
-
-        </div>
-
-        <!-- ADD NEW SERVICE -->
-        <div class="add-service-inline">
-            <input type="text" id="new-service-input" placeholder="e.g. Next.js App Design">
-            <button type="button" id="add-service-btn" class="btn btn-secondary">
-                <i class="fas fa-plus"></i>
-            </button>
-        </div>
-
-        <!-- HIDDEN INPUT -->
-        <input type="hidden" id="services-hidden-payload" name="services">
-
-    </div>
-</div>
-                <!-- Social Profiles Sync Links Block -->
-                <div class="form-section">
-    <h3>Social Profiles Alignment</h3>
-
-    <div class="social-input-wrapper">
-
-        <!-- LINKEDIN -->
-        <div class="addon-input-field">
-            <span class="addon-icon linkedin">
-                <i class="fab fa-linkedin-in"></i>
-            </span>
-
-            <input type="url"
-                   name="linkedin"
-                   placeholder="https://linkedin.com/in/username"
-                   value="{{ company.linked_in or '' }}">
-        </div>
-
-        <!-- GITHUB -->
-        <div class="addon-input-field">
-            <span class="addon-icon github">
-                <i class="fab fa-github"></i>
-            </span>
-
-            <input type="url"
-                   name="github"
-                   placeholder="https://github.com/username"
-                   value="{{company.github or '' }}">
-        </div>
-
-        <!-- WEBSITE -->
-        <div class="addon-input-field">
-            <span class="addon-icon website">
-                <i class="fas fa-globe"></i>
-            </span>
-
-            <input type="url"
-                   name="website"
-                   placeholder="https://yourwebsite.com"
-                   value="{{ company.website or '' }}">
-        </div>
-
-    </div>
-</div>
-
-                <button type="submit" class="btn btn-primary btn-full save-profile-btn "value ="Save" name = "action">
-                    <i class="fas fa-save"></i> Save Changes
-                </button>
-            </form>
-        </aside>
-
-        <!-- Right Core Container: Tenders Ledger Tab -->
-        <main class="profile-main-content">
-            <div class="tenders-ledger-header">
-                <h2>Our Dashboard Feed Overview</h2>
-                <p>Track, manage and view status for all tenders created by your profile account.</p>
+        {% if not company.verified %}
+        <div class="verification-banner">
+            <div class="verification-banner-content">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p><strong>Account Not Verified:</strong> Your company profile is currently hidden from public tenders. Please complete your profile details below to request review.</p>
             </div>
+            <a href="/verification-portal" class="verification-link">Complete Profile</a>
+        </div>
+        {% endif %}
 
-            <!-- Tenders Feed Block Container -->
-            <div class="tender-feed">
-                {% if not tenders %}
-                <div class="empty-state">
-                    <div class="empty-icon">
-                        <i class="fas fa-folder-open"></i>
+        <div style="display: flex; gap: 30px; align-items: flex-start;">
+            <aside class="profile-sidebar-card" style="flex: 1;">
+                <form method="POST" enctype="multipart/form-data" class="profile-form" id="profile-form-block">
+                    
+                    <div class="profile-avatar-wrapper">
+                        <div class="avatar-editable">
+                            <img src="{{ url_for('static', filename=company.profile_image if company and company.profile_image else 'uploads/profile_pics/default_profile.png') }}" alt="User Avatar" class="large-avatar" id="avatar-preview-element" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover;">
+                            <label class="avatar-upload-trigger" for="avatar-input">
+                                <i class="fas fa-camera"></i>
+                            </label>
+                            <input type="file" id="avatar-input" name="profile_image" accept="image/*" style="display: none;" onchange="executeImagePreview(this);">
+                        </div>
+                        
+                        <div class="company-title-container">
+                            <h2>{{ company.company_name }}</h2>
+                            {% if company.verified %}
+                                <i class="fas fa-check-circle verified-icon" title="Verified Business"></i>
+                            {% endif %}
+                        </div>
+                        <p class="profile-subtext">Premium Marketplace Member</p>
                     </div>
-                    <h2>No active tenders found</h2>
-                    <p>You haven't posted any tenders or job listings on the platform yet.</p>
-                </div>
-                {% else %}
-                    {% for tender in tenders %}
-                    <article class="tender-card">
-                        <div class="card-header">
-                            <div class="company-info">
-                                <div class="company-avatar">
-                                    <i class="fas fa-building"></i>
-                                </div>
-                                <div class="company-details">
-                                    <h3 class="company-name">{{ tender.title }}</h3>
-                                    <span class="tender-date">
-                                        <i class="fas fa-clock"></i> Posted on {{ tender.created_at.strftime('%b %d, %Y') if tender.created_at else 'Recently' }}
+
+                    <hr class="form-divider">
+
+                    <div class="form-section">
+                        <h3>Contact Information</h3>
+                        <div class="input-group">
+                            <label for="phone"><i class="fas fa-phone-alt"></i> Phone Number</label>
+                            <input type="tel" id="phone" name="phone" value="{{ company.phone or '' }}" placeholder="+961 70 123 456">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>My Managed Services</h3>
+
+                        <div class="services-management-wrapper">
+
+                            <div class="services-tag-cloud" id="services-container">
+                                {% if services %}
+                                    {% for service in services %}
+                                        <span class="service-chip" data-id="{{ service.id }}">
+                                            {{ service.name }}
+                                            <button type="button" class="remove-chip">&times;</button>
+                                        </span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="service-chip empty" id="empty-placeholder" data-empty="true">
+                                        No services selected yet
                                     </span>
+                                {% endif %}
+                            </div>
+
+                            <div class="add-service-inline" style="display: flex; gap: 10px; margin-top: 12px;">
+                                <select id="master-service-select" class="form-control" style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #ced4da; background-color: #fff;">
+                                    <option value="" disabled selected>-- Select an available service --</option>
+                                    {% for master_service in all_master_services %}
+                                        <option value="{{ master_service.id }}">{{ master_service.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="button" id="add-service-btn" class="btn btn-secondary" style="padding: 0 15px;">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+
+                            <input type="hidden" id="services-hidden-payload" name="services">
+
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Social Profiles Alignment</h3>
+                        <div class="social-input-wrapper">
+                            <div class="addon-input-field">
+                                <span class="addon-icon linkedin"><i class="fab fa-linkedin-in"></i></span>
+                                <input type="url" name="linkedin" placeholder="https://linkedin.com/in/username" value="{{ company.linked_in or '' }}">
+                            </div>
+                            <div class="addon-input-field">
+                                <span class="addon-icon github"><i class="fab fa-github"></i></span>
+                                <input type="url" name="github" placeholder="https://github.com/username" value="{{ company.github or '' }}">
+                            </div>
+                            <div class="addon-input-field">
+                                <span class="addon-icon website"><i class="fas fa-globe"></i></span>
+                                <input type="url" name="website" placeholder="https://yourwebsite.com" value="{{ company.website or '' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full save-profile-btn" value="Save" name="action">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </form>
+            </aside>
+
+            <main class="profile-main-content" style="flex: 2;">
+                
+                <!-- --- FACEBOOK PARADIGM TENDER POST CREATION CARD --- -->
+                <div class="fb-post-creator">
+                    <form method="POST" action="{{ url_for('main.feed') }}" id="fb-tender-form">
+                        <div class="fb-creator-header">
+                            <img src="{{ url_for('static', filename=company.profile_image if company and company.profile_image else 'uploads/profile_pics/default_profile.png') }}" alt="Profile Avatar" class="fb-creator-avatar">
+                            <div class="fb-creator-heading-text">
+                                <h4>Create a New Tender Request</h4>
+                                <span><i class="fas fa-globe-americas"></i> Public Marketplace Post</span>
+                            </div>
+                        </div>
+                        
+                        <div class="fb-creator-body">
+                            <input type="text" name="title" class="fb-input-title" placeholder="Tender Project Title..." required>
+                            <textarea name="description" class="fb-input-desc" placeholder="What services or milestones do you require from freelancers?" required></textarea>
+                            
+                            <div class="fb-meta-fields">
+                                <div class="fb-meta-item">
+                                    <i class="fas fa-dollar-sign"></i>
+                                    <input type="number" name="budget" placeholder="Budget ($ USD)" min="1" step="0.01" required>
+                                </div>
+                                <div class="fb-meta-item">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <input type="date" name="deadline" id="tender-deadline-picker" required>
                                 </div>
                             </div>
-                            <div class="card-badge active-status">Active</div>
                         </div>
-                        <div class="card-body">
-                            <p class="tender-description">{{ tender.description[:180] }}...</p>
-                            <div class="tender-details">
-                                <div class="detail-item">
-                                    <span class="detail-label">Allocated Budget</span>
-                                    <span class="detail-value budget">${{ "{:,.2f}".format(tender.budget) if tender.budget else 'TBD' }}</span>
+
+                        <div class="fb-creator-footer">
+                            <div class="fb-toolbar-actions">
+                                <div class="fb-action-btn budget-indicator" onclick="document.getElementsByName('budget')[0].focus();">
+                                    <i class="fas fa-money-bill-wave"></i> Price Target
                                 </div>
-                                <div class="detail-item">
-                                    <span class="detail-label">Expiration Limit</span>
-                                    <span class="detail-value deadline">{{ tender.deadline.strftime('%b %d, %Y') if tender.deadline else 'Open' }}</span>
+                                <div class="fb-action-btn calendar-indicator" onclick="document.getElementById('tender-deadline-picker').showPicker();">
+                                    <i class="fas fa-stopwatch"></i> Expiration Set
                                 </div>
                             </div>
+                            <button type="submit" class="fb-submit-post-btn">Post Tender</button>
                         </div>
-                    </article>
-                    {% endfor %}
-                {% endif %}
-            </div>
-        </main>
+                    </form>
+                </div>
+
+                <div class="tenders-ledger-header">
+                    <h2>Our Dashboard Feed Overview</h2>
+                    <p>Track, manage and view status for all tenders created by your profile account.</p>
+                </div>
+
+                <div class="tender-feed">
+                    {% if not tenders %}
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-folder-open"></i></div>
+                        <h2>No active tenders found</h2>
+                        <p>You haven't posted any tenders or job listings on the platform yet.</p>
+                    </div>
+                    {% else %}
+                        {% for tender in tenders %}
+                        <article class="tender-card">
+                            <div class="card-header">
+                                <div class="company-info">
+                                    <div class="company-avatar"><i class="fas fa-building"></i></div>
+                                    <div class="company-details">
+                                        <h3 class="company-name">{{ tender.title }}</h3>
+                                        <span class="tender-date">
+                                            <i class="fas fa-clock"></i> Posted on {{ tender.created_at.strftime('%b %d, %Y') if tender.created_at else 'Recently' }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="card-badge active-status">Active</div>
+                            </div>
+                            <div class="card-body">
+                                <p class="tender-description">{{ tender.description[:180] }}...</p>
+                                <div class="tender-details">
+                                    <div class="detail-item">
+                                        <span class="detail-label">Allocated Budget</span>
+                                        <span class="detail-value budget">${{ "{:,.2f}".format(tender.budget) if tender.budget else 'TBD' }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Expiration Limit</span>
+                                        <span class="detail-value deadline">{{ tender.deadline.strftime('%b %d, %Y') if tender.deadline else 'Open' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </main>
+        </div>
 
     </div>
 
-    <!-- UI Interaction Scripts Module -->
     <script>
-    const servicesContainer = document.getElementById('services-container');
-    const newServiceInput = document.getElementById('new-service-input');
-    const addServiceBtn = document.getElementById('add-service-btn');
-    const hiddenPayloadInput = document.getElementById('services-hidden-payload');
+        // Set minimum date parameter dynamically to current system date
+        document.getElementById('tender-deadline-picker').min = new Date().toISOString().split("T")[0];
 
-    function updateHiddenServicesPayload() {
-        const chips = Array.from(servicesContainer.querySelectorAll('.service-chip'));
+        // Live Profile Image Preview Engine
+        function executeImagePreview(inputField) {
+            if (inputField.files && inputField.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('avatar-preview-element').setAttribute('src', event.target.result);
+                };
+                reader.readAsDataURL(inputField.files[0]);
+            }
+        }
 
-        const values = chips
-            .filter(chip => !chip.dataset.empty)
-            .map(chip => {
-                const textNode = Array.from(chip.childNodes)
-                    .find(n => n.nodeType === 3);
-                return textNode ? textNode.textContent.trim() : '';
-            })
-            .filter(v => v.length > 0);
+        const servicesContainer = document.getElementById('services-container');
+        const masterServiceSelect = document.getElementById('master-service-select');
+        const addServiceBtn = document.getElementById('add-service-btn');
+        const hiddenPayloadInput = document.getElementById('services-hidden-payload');
 
-        hiddenPayloadInput.value = JSON.stringify(values);
-    }
+        function updateHiddenServicesPayload() {
+            const chips = Array.from(servicesContainer.querySelectorAll('.service-chip:not([data-empty])'));
+            const values = chips.map(chip => parseInt(chip.dataset.id, 10)).filter(id => !isNaN(id));
+            
+            hiddenPayloadInput.value = JSON.stringify(values);
+        }
 
-    function createServiceChip(value) {
-        if (!value || !value.trim()) return;
+        function createServiceChip(id, name) {
+            if (!id || !name) return;
 
-        const span = document.createElement('span');
-        span.className = 'service-chip';
+            const existingChips = servicesContainer.querySelectorAll(`.service-chip[data-id="${id}"]`);
+            if (existingChips.length > 0) return;
 
-        const text = document.createTextNode(value.trim() + ' ');
-        span.appendChild(text);
+            const placeholder = document.getElementById('empty-placeholder');
+            if (placeholder) placeholder.remove();
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'remove-chip';
-        btn.innerHTML = '&times;';
+            const span = document.createElement('span');
+            span.className = 'service-chip';
+            span.setAttribute('data-id', id);
 
-        btn.addEventListener('click', () => {
-            span.remove();
+            const text = document.createTextNode(name + ' ');
+            span.appendChild(text);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'remove-chip';
+            btn.innerHTML = '&times;';
+
+            btn.addEventListener('click', () => {
+                span.remove();
+                checkAndShowPlaceholder();
+                updateHiddenServicesPayload();
+            });
+
+            span.appendChild(btn);
+            servicesContainer.appendChild(span);
             updateHiddenServicesPayload();
+        }
+
+        function checkAndShowPlaceholder() {
+            const activeChips = servicesContainer.querySelectorAll('.service-chip:not([data-empty])');
+            if (activeChips.length === 0 && !document.getElementById('empty-placeholder')) {
+                const span = document.createElement('span');
+                span.className = 'service-chip empty';
+                span.id = 'empty-placeholder';
+                span.setAttribute('data-empty', 'true');
+                span.textContent = 'No services selected yet';
+                servicesContainer.appendChild(span);
+            }
+        }
+
+        addServiceBtn.addEventListener('click', () => {
+            const selectedOption = masterServiceSelect.options[masterServiceSelect.selectedIndex];
+            if (selectedOption && selectedOption.value !== "") {
+                createServiceChip(selectedOption.value, selectedOption.text);
+                masterServiceSelect.value = "";
+            }
         });
 
-        span.appendChild(btn);
-        servicesContainer.appendChild(span);
+        document.querySelectorAll('.remove-chip').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.target.parentElement.remove();
+                checkAndShowPlaceholder();
+                updateHiddenServicesPayload();
+            });
+        });
 
         updateHiddenServicesPayload();
-    }
-
-    addServiceBtn.addEventListener('click', () => {
-        createServiceChip(newServiceInput.value);
-        newServiceInput.value = '';
-    });
-
-    newServiceInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            addServiceBtn.click();
-        }
-    });
-
-    document.querySelectorAll('.remove-chip').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.target.parentElement.remove();
-            updateHiddenServicesPayload();
-        });
-    });
-
-    updateHiddenServicesPayload();
-</script>
+    </script>
 </body>
 </html>

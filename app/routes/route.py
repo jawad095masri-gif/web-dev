@@ -1,19 +1,29 @@
 import json
+import os
 from flask import Blueprint, redirect, render_template, request, session, url_for
+from werkzeug.utils import secure_filename
 from app.extensions import db
 from app.models.service import Service
 from app.models.users.user import User, UserRole
 from app.models.users.company import Companyprofile
 from app.models.users.freelance import free_lanceprofile
-from app.verification_req  import VerificationRequest
-import os
-from werkzeug.utils import secure_filename
+from app.verification_req import VerificationRequest
 
-UPLOAD_FOLDER = "../../static/uploads/verification_docs"
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+# Verification document target directory
+UPLOAD_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "verification_docs"))
+# Company profile logo target directory
+PROFILE_UPLOAD_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "profile_pics"))
+
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
+ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def allowed_image(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_IMAGE_EXTENSIONS
+
 main_bp = Blueprint("main", __name__)
 
 
@@ -47,7 +57,6 @@ def roles():
         if not role:
             return "Role is required", 400
 
-       
         if role == "company":
             user.role = UserRole.COMPANY
             company = Companyprofile(
@@ -59,7 +68,7 @@ def roles():
 
             session["company_id"] = company.id
             return redirect(url_for("main.company_setup"))
- 
+
         elif role == "freelancer":
             user.role = UserRole.FREELANCER
             freelancer = free_lanceprofile(
@@ -81,7 +90,7 @@ def roles():
 @main_bp.route("/company_setup", methods=["GET", "POST"])
 def company_setup():
     company_id = session.get("company_id")
-    if not  company_id:
+    if not company_id:
         return "Company not found in session", 400
 
     company = Companyprofile.query.get(company_id)
@@ -92,7 +101,6 @@ def company_setup():
         selected_services = request.form.getlist("services")
 
         company.company_name = company_name
-        
         company.services = ",".join(selected_services)
 
         db.session.commit()
@@ -188,12 +196,24 @@ def profile():
             user_company.website = request.form.get("website")
             user_company.github = request.form.get("github")
 
+            # --- PROFILE IMAGE STORAGE ENGINE ---
+            if 'profile_image' in request.files:
+                file = request.files['profile_image']
+                if file and file.filename != '' and allowed_image(file.filename):
+                    filename = secure_filename(file.filename)
+                    unique_filename = f"avatar_{user_company.id}_{filename}"
+                    
+                    os.makedirs(PROFILE_UPLOAD_FOLDER, exist_ok=True)
+                    
+                    file_path = os.path.join(PROFILE_UPLOAD_FOLDER, unique_filename)
+                    file.save(file_path)
+                    
+                    user_company.profile_image = f"uploads/profile_pics/{unique_filename}"
+
             services_json = request.form.get("services")
             if services_json:
                 try:
-                    
                     parsed_ids = json.loads(services_json)
-                   
                     user_company.services = ",".join([str(id_val) for id_val in parsed_ids if str(id_val).isdigit()])
                 except json.JSONDecodeError:
                     pass
@@ -201,9 +221,7 @@ def profile():
             db.session.commit()
             return redirect(url_for("main.profile"))
 
-   
     service_ids = []
-    
     if user_company and user_company.services:
         service_ids = [int(x) for x in str(user_company.services).split(",") if x.strip().isdigit()]
  
@@ -211,7 +229,6 @@ def profile():
     if service_ids:
         services = Service.query.filter(Service.id.in_(service_ids)).all()
 
-   
     all_master_services = Service.query.all()
 
     return render_template(
@@ -221,6 +238,8 @@ def profile():
         services=services,
         all_master_services=all_master_services   
     )
+
+
 @main_bp.route("/verification-portal", methods=["GET", "POST"])
 def verification_portal():
     user_id = session.get("user_id")
@@ -252,7 +271,7 @@ def verification_portal():
 
             new_request = VerificationRequest(
                 company_id=company.id,
-                document_photo=f"static/uploads/verification_docs/{unique_filename}",  
+                document_photo=f"uploads/verification_docs/{unique_filename}",  
                 message=message_text,
                 status="pending" 
             )
@@ -263,3 +282,33 @@ def verification_portal():
             return redirect(url_for("main.profile"))
 
     return render_template("verification_apply.html")
+@main_bp.route('/search/users', methods=['GET'])
+def search_users():
+    query = request.args.get('q', '').strip()
+    results = []
+    if query:
+        results = User.query.filter(User.username.ilike(f'%{query}%')).all()
+    return render_template('search_profile.html', query=query, results=results)
+
+
+@main_bp.route('/user/click/<int:user_id>', methods=['GET'])
+def record_profile_click(user_id):
+     
+    session['last_clicked_user_id'] = user_id
+    
+   
+    user = User.query.get(user_id)
+    if user is None:
+      pass
+        
+   
+    company = Companyprofile.query.filter_by(user_id=user.id).first()
+    freelancer = free_lanceprofile.query.filter_by(user_id=user.id).first()
+    
+    # 4. Render profile with conditional profile data structures
+    return render_template(
+        'view_profile.html', 
+        user=user, 
+        company=company, 
+        freelancer=freelancer
+    )
