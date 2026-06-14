@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Verification - FreelanceHub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ====================================
+           YOUR SYSTEM ROOT TOKENS
+           ==================================== */
+        :root {
+            /* Colors */
+            --primary-color: #0066cc;
+            --primary-hover: #0052a3;
+            --secondary-color: #f0f2f5;
+            --secondary-hover: #e4e6eb;
+            --text-primary: #1c1e21;
+            --text-secondary: #65676b;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --white: #ffffff;
+            --background: #f0f2f5;
+            
+            /* Spacing */
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 0.75rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --spacing-2xl: 3rem;
+            
+            /* Border Radius */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-full: 9999px;
+
+            /* Page Specific Colors */
+            --alert-bg: #fff8eb;
+            --alert-border: #ffe2b3;
+            --alert-text: #e65100;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        /* ====================================
+           NAVIGATION BAR
+           ==================================== */
+        .navbar {
+            background-color: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            padding: var(--spacing-sm) var(--spacing-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-logo a {
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar-logo i {
+            color: var(--primary-color);
+        }
+
+        .back-feed-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .back-feed-btn:hover {
+            color: var(--primary-hover);
+        }
+
+        /* ====================================
+           MAIN CONTENT LAYOUT
+           ==================================== */
+        .portal-container {
+            max-width: 800px;
+            margin: var(--spacing-xl) auto;
+            padding: 0 var(--spacing-md);
+        }
+
+        .portal-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .portal-header h1 {
+            font-size: 1.8rem;
+            margin: 0 0 var(--spacing-xs) 0;
+            color: var(--text-primary);
+        }
+
+        .portal-header p {
+            color: var(--text-secondary);
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        /* ====================================
+           PORTAL CARDS & STYLING
+           ==================================== */
+        .portal-card {
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        /* Pending Alert Warning Box Banner */
+        .status-overview-box {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-md);
+            background-color: var(--alert-bg);
+            border: 1px solid var(--alert-border);
+            border-left: 5px solid var(--primary-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .status-overview-box i {
+            color: var(--alert-text);
+            font-size: 1.4rem;
+            margin-top: 2px;
+        }
+
+        .status-title {
+            font-weight: 700;
+            color: var(--alert-text);
+            margin: 0 0 4px 0;
+        }
+
+        .status-desc {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #5c4322;
+        }
+
+        /* ====================================
+           VERIFICATION UPLOAD FORM
+           ==================================== */
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 10px var(--spacing-sm);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            outline: none;
+            box-sizing: border-box;
+            background-color: var(--white);
+            color: var(--text-primary);
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-group textarea:focus {
+            border-color: var(--primary-color);
+        }
+
+        /* Drag & Drop Upload Zone Component */
+        .document-drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-xl) var(--spacing-md);
+            text-align: center;
+            background-color: var(--white);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .document-drop-zone:hover, .document-drop-zone.dragover {
+            border-color: var(--primary-color);
+            background-color: var(--secondary-color);
+        }
+
+        .drop-zone-icon {
+            font-size: 2.2rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-sm);
+            transition: color 0.2s ease;
+        }
+
+        .document-drop-zone:hover .drop-zone-icon {
+            color: var(--primary-color);
+        }
+
+        .drop-zone-text {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0 0 4px 0;
+        }
+
+        .drop-zone-subtext {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Upload File Preview Tag Badge */
+        .file-preview-indicator {
+            display: none;
+            margin-top: var(--spacing-sm);
+            background-color: var(--secondary-hover);
+            padding: 6px var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        /* Submit Bottom Bar Button Action */
+        .submit-portal-btn {
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .submit-portal-btn:hover {
+            background-color: var(--primary-hover);
+            box-shadow: var(--shadow-md);
+        }
+
+        .submit-portal-btn:active {
+            transform: scale(0.99);
+        }
+
+        @media (max-width: 640px) {
+            .portal-card {
+                padding: var(--spacing-lg);
+            }
+            .portal-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <a href="/feed">
+                    <i class="fas fa-briefcase"></i> FreelanceHub
+                </a>
+            </div>
+            <div>
+                <a href="/feed/profile" class="back-feed-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Profile
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="portal-container">
+        
+        <div class="portal-header">
+            <h1>Identity Verification Portal</h1>
+            <p>Verify your details to unseal total marketplace access safely.</p>
+        </div>
+
+        <div class="portal-card">
+            
+            <div class="status-overview-box">
+                <i class="fas fa-id-card-alt"></i>
+                <div class="status-box-body">
+                    <h4 class="status-title">Verification Steps Incomplete</h4>
+                    <p class="status-desc">Please supply a certified government document or clear legal registration matching your profile criteria to trigger an administrative system audit review.</p>
+                </div>
+            </div>
+
+            <form action="/verification-portal" method="POST" enctype="multipart/form-data">
+                
+                <div class="form-group">
+                    <label>Upload Verification Document Copy (PDF, PNG, or JPG)</label>
+                    <div class="document-drop-zone" id="drop-zone">
+                        <i class="fas fa-cloud-upload-alt drop-zone-icon"></i>
+                        <p class="drop-zone-text">Drag & drop your document file here</p>
+                        <p class="drop-zone-subtext">or click to browse your workspace</p>
+                        
+                        <input type="file" id="portal-file-input" name="document_photo" accept=".pdf,image/png,image/jpeg" style="display: none;" required>
+                        
+                        <div class="file-preview-indicator" id="file-preview">
+                            <i class="fas fa-file-alt"></i> <span id="file-name-text">filename.jpg</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Additional Message / Context</label>
+                    <textarea id="message" name="message" placeholder="Provide extra information or clarity regarding your submission documents..."></textarea>
+                </div>
+
+                <button type="submit" class="submit-portal-btn">
+                    <i class="fas fa-paper-plane"></i> Submit Request Documents
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('portal-file-input');
+        const filePreview = document.getElementById('file-preview');
+        const fileNameText = document.getElementById('file-name-text');
+
+        // Trigger input interaction when clicking onto structural wrapper drop card element
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        // File Selection tracking monitoring rules
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                displaySelectedFile(fileInput.files[0].name);
+            }
+        });
+
+        // Drag rules interaction overlays
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        ['dragleave', 'dragend'].forEach(type => {
+            dropZone.addEventListener(type, () => {
+                dropZone.classList.remove('dragover');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files; // Hook files explicitly inside target input element variables
+                displaySelectedFile(e.dataTransfer.files[0].name);
+            }
+        });
+
+        function displaySelectedFile(name) {
+            fileNameText.textContent = name;
+            filePreview.style.display = 'inline-flex';
+        }
+    </script>
+</body>
+</html>
