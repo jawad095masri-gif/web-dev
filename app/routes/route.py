@@ -81,7 +81,7 @@ def roles():
 @main_bp.route("/company_setup", methods=["GET", "POST"])
 def company_setup():
     company_id = session.get("company_id")
-    if not company_id:
+    if not  company_id:
         return "Company not found in session", 400
 
     company = Companyprofile.query.get(company_id)
