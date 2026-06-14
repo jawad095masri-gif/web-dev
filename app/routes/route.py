@@ -247,3 +247,33 @@ def verification_portal():
             return redirect(url_for("main.profile"))
 
     return render_template("verification_apply.html")
+@main_bp.route('/search/users', methods=['GET'])
+def search_users():
+    query = request.args.get('q', '').strip()
+    results = []
+    if query:
+        results = User.query.filter(User.username.ilike(f'%{query}%')).all()
+    return render_template('search_profile.html', query=query, results=results)
+
+
+@main_bp.route('/user/click/<int:user_id>', methods=['GET'])
+def record_profile_click(user_id):
+     
+    session['last_clicked_user_id'] = user_id
+    
+   
+    user = User.query.get(user_id)
+    if user is None:
+      pass
+        
+   
+    company = Companyprofile.query.filter_by(user_id=user.id).first()
+    freelancer = free_lanceprofile.query.filter_by(user_id=user.id).first()
+    
+    # 4. Render profile with conditional profile data structures
+    return render_template(
+        'view_profile.html', 
+        user=user, 
+        company=company, 
+        freelancer=freelancer
+    )

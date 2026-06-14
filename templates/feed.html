@@ -5,35 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tender Feed - FreelanceHub</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main_feed.css') }}">
-    <!-- Optional: Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .navbar-search form {
+            display: flex;
+            width: 100%;
+            align-items: center;
+        }
+    </style>
 </head>
 <body>
-    <!-- Top Navigation Bar -->
     <nav class="navbar">
         <div class="navbar-container">
-            <!-- Logo -->
             <div class="navbar-logo">
                 <a href="/">
                     <i class="fas fa-briefcase"></i> FreelanceHub
                 </a>
             </div>
 
-            <!-- Search Bars Group -->
             <div class="navbar-search-group">
-                <!-- Search Tenders -->
-                 
-                
-                <!-- Search Services -->
                 <div class="navbar-search">
-                    <input type="text" class="search-input" placeholder="Search services...">
-                    <button class="search-btn">
-                        <i class="fas fa-search"></i>
-                    </button>
+                    <form action="/search/users" method="GET">
+                        <input type="text" name="q" class="search-input" placeholder="Search users or freelancers...">
+                        <button type="submit" class="search-btn">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
                 </div>
             </div>
 
-            <!-- Right Navigation Items -->
             <div class="navbar-right">
                 <div class="nav-item">
                     <button class="notification-btn">
@@ -46,7 +46,6 @@
                     <img src="https://via.placeholder.com/40" alt="Profile" class="profile-avatar" onclick="window.location.href='/feed/profile'">
                 </div>
 
-                <!-- Burger Menu (Triggers Right Drawer) -->
                 <button class="burger-menu" aria-label="Toggle Menu">
                     <i class="fas fa-bars"></i>
                 </button>
@@ -54,10 +53,8 @@
         </div>
     </nav>
 
-    <!-- Overlay Backdrop for Drawer -->
     <div class="drawer-overlay"></div>
 
-    <!-- Right-Side Navigation Drawer -->
     <aside class="right-drawer">
         <div class="drawer-header">
             <h3>Menu</h3>
@@ -82,11 +79,8 @@
         </div>
     </aside>
 
-    <!-- Main Container -->
     <div class="main-container">
-        <!-- Feed Section -->
         <main class="feed-container">
-            <!-- Empty State -->
             {% if not tenders %}
             <div class="empty-state">
                 <div class="empty-icon">
@@ -98,11 +92,9 @@
             </div>
             {% else %}
 
-            <!-- Tender Posts Feed -->
             <div class="tender-feed">
                 {% for tender in tenders %}
                 <article class="tender-card">
-                    <!-- Card Header -->
                     <div class="card-header">
                         <div class="company-info">
                             <div class="company-avatar">
@@ -121,7 +113,6 @@
                         </button>
                     </div>
 
-                    <!-- Card Body -->
                     <div class="card-body">
                         <h2 class="tender-title">{{ tender.title }}</h2>
                         
@@ -129,7 +120,6 @@
                             {{ tender.description[:200] }}{% if tender.description|length > 200 %}...{% endif %}
                         </p>
 
-                        <!-- Tender Details -->
                         <div class="tender-details">
                             <div class="detail-item">
                                 <span class="detail-label">Budget:</span>
@@ -150,16 +140,13 @@
                         </div>
                     </div>
 
-                    <!-- Card Footer - Actions -->
                     <div class="card-footer">
-                        <!-- Apply Button -->
                         <form method="POST" action="/tender/{{ tender.id }}/apply" class="action-form">
                             <button type="submit" class="btn btn-primary btn-full">
                                 <i class="fas fa-paper-plane"></i> Apply Now
                             </button>
                         </form>
 
-                        <!-- Save Button -->
                         <form method="POST" action="/tender/{{ tender.id }}/save" class="action-form">
                             <button type="submit" class="btn btn-secondary btn-full">
                                 <i class="fas fa-bookmark"></i> Save
@@ -172,7 +159,6 @@
             {% endif %}
         </main>
 
-        <!-- Right Sidebar (Recommendations/Ads) -->
         <aside class="right-sidebar">
             <div class="widget">
                 <h3>Trending Categories</h3>
@@ -194,7 +180,6 @@
         </aside>
     </div>
 
-    <!-- JavaScript Module -->
     <script>
         const burgerMenuBtn = document.querySelector('.burger-menu');
         const closeDrawerBtn = document.querySelector('.drawer-close-btn');
@@ -204,13 +189,13 @@
         function openDrawer() {
             rightDrawer.classList.add('open');
             drawerOverlay.classList.add('active');
-            document.body.style.overflow = 'hidden'; // Lock main scrolling
+            document.body.style.overflow = 'hidden';
         }
 
         function closeDrawer() {
             rightDrawer.classList.remove('open');
             drawerOverlay.classList.remove('active');
-            document.body.style.overflow = ''; // Unlock scrolling
+            document.body.style.overflow = '';
         }
 
         burgerMenuBtn.addEventListener('click', openDrawer);
