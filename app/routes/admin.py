@@ -5,6 +5,7 @@ from app.models.users.company import Companyprofile
 from app.models.service import Service
 from app.tender import Tender
 from app.extensions import db
+from app.verification_req import VerificationRequest 
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 @admin_bp.route("/")
@@ -24,38 +25,37 @@ def dashboard():
     )
 @admin_bp.route("/verifications", methods=["GET", "POST"])
 def verifications():
-
     if request.method == "POST":
-        company_id = request.form.get("company_id")
+        request_id = request.form.get("company_id")
         action = request.form.get("action")
+        verification_req = VerificationRequest.query.get(request_id)
 
-        company = Companyprofile.query.get(company_id)
-
-        if company:
-            if action == "approve":
-                company.verified = True
-                company.rejected = False
-            elif action == "reject":
-                company.verified = False
-                company.rejected = True
-            elif action == "revoke":
-                company.verified = False
-                company.rejected = False
-            db.session.commit()
-
+        if verification_req:
+            company = Companyprofile.query.get(verification_req.company_id)
+            if company:
+                if action == "approve":
+                    verification_req.status = "approved"
+                    company.verified = True
+                elif action == "reject":
+                    verification_req.status = "rejected"
+                    company.verified = False
+                elif action == "revoke":
+                    verification_req.status = "pending"
+                    company.verified = False
+                db.session.commit()
         return redirect(url_for("admin.verifications"))
 
-    pending_companies = Companyprofile.query.filter_by(verified=False, rejected=False).all()
-    verified_companies = Companyprofile.query.filter_by(verified=True).all()
-    rejected_companies = Companyprofile.query.filter_by(rejected=True).all()
+    pending_companies = VerificationRequest.query.filter_by(status="pending").all()
+    verified_companies = VerificationRequest.query.filter_by(status="approved").all()
+    rejected_companies = VerificationRequest.query.filter_by(status="rejected").all()
 
     return render_template(
         "admin_pannel/verification.html",
         pending_companies=pending_companies,
         verified_companies=verified_companies,
-        rejected_companies=rejected_companies
+        rejected_companies=rejected_companies,
+        Companyprofile=Companyprofile
     )
-
 @admin_bp.route("/services", methods=["GET", "POST"])
 def services_control():
 

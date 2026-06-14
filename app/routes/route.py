@@ -1,19 +1,21 @@
 import json
+import os
 from flask import Blueprint, redirect, render_template, request, session, url_for
+from werkzeug.utils import secure_filename
 from app.extensions import db
 from app.models.service import Service
 from app.models.users.user import User, UserRole
 from app.models.users.company import Companyprofile
 from app.models.users.freelance import free_lanceprofile
-from app.verification_req  import VerificationRequest
-import os
-from werkzeug.utils import secure_filename
+from app.verification_req import VerificationRequest
 
-UPLOAD_FOLDER = "../../static/uploads/verification_docs"
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+UPLOAD_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "verification_docs"))
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
 main_bp = Blueprint("main", __name__)
 
 
@@ -47,7 +49,6 @@ def roles():
         if not role:
             return "Role is required", 400
 
-       
         if role == "company":
             user.role = UserRole.COMPANY
             company = Companyprofile(
@@ -59,7 +60,7 @@ def roles():
 
             session["company_id"] = company.id
             return redirect(url_for("main.company_setup"))
- 
+
         elif role == "freelancer":
             user.role = UserRole.FREELANCER
             freelancer = free_lanceprofile(
@@ -81,7 +82,7 @@ def roles():
 @main_bp.route("/company_setup", methods=["GET", "POST"])
 def company_setup():
     company_id = session.get("company_id")
-    if not  company_id:
+    if not company_id:
         return "Company not found in session", 400
 
     company = Companyprofile.query.get(company_id)
@@ -92,7 +93,6 @@ def company_setup():
         selected_services = request.form.getlist("services")
 
         company.company_name = company_name
-        
         company.services = ",".join(selected_services)
 
         db.session.commit()
@@ -156,9 +156,7 @@ def profile():
             services_json = request.form.get("services")
             if services_json:
                 try:
-                    
                     parsed_ids = json.loads(services_json)
-                   
                     user_company.services = ",".join([str(id_val) for id_val in parsed_ids if str(id_val).isdigit()])
                 except json.JSONDecodeError:
                     pass
@@ -166,9 +164,7 @@ def profile():
             db.session.commit()
             return redirect(url_for("main.profile"))
 
-   
     service_ids = []
-    
     if user_company and user_company.services:
         service_ids = [int(x) for x in user_company.services.split(",") if x.strip().isdigit()]
  
@@ -176,7 +172,6 @@ def profile():
     if service_ids:
         services = Service.query.filter(Service.id.in_(service_ids)).all()
 
-   
     all_master_services = Service.query.all()
 
     return render_template(
@@ -186,6 +181,8 @@ def profile():
         services=services,
         all_master_services=all_master_services   
     )
+
+
 @main_bp.route("/verification-portal", methods=["GET", "POST"])
 def verification_portal():
     user_id = session.get("user_id")
@@ -217,7 +214,7 @@ def verification_portal():
 
             new_request = VerificationRequest(
                 company_id=company.id,
-                document_photo=f"static/uploads/verification_docs/{unique_filename}",  
+                document_photo=f"uploads/verification_docs/{unique_filename}",  
                 message=message_text,
                 status="pending" 
             )

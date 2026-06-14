@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="../static/css/profile.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <!-- Inline styles for quick integration; feel free to move these to your profile.css -->
     <style>
         .verification-banner {
             background: linear-gradient(135deg, #fff9db 0%, #fff3bf 100%);
@@ -72,7 +71,6 @@
     </style>
 </head>
 <body>
-    <!-- Top Navigation Bar -->
     <nav class="navbar">
         <div class="navbar-container">
             <div class="navbar-logo">
@@ -88,26 +86,22 @@
         </div>
     </nav>
 
-    <!-- Profile Layout Container -->
     <div class="profile-layout-container" style="display: block;">
         
-        <!-- DYNAMIC NOTIFICATION BANNER -->
         {% if not company.verified %}
         <div class="verification-banner">
             <div class="verification-banner-content">
                 <i class="fas fa-exclamation-triangle"></i>
                 <p><strong>Account Not Verified:</strong> Your company profile is currently hidden from public tenders. Please complete your profile details below to request review.</p>
             </div>
-            <a href="#profile-form-block" class="verification-link">Complete Profile</a>
+            <a href="/verification-portal" class="verification-link">Complete Profile</a>
         </div>
         {% endif %}
 
         <div style="display: flex; gap: 30px; align-items: flex-start;">
-            <!-- Left Sidebar: Settings Form Block -->
             <aside class="profile-sidebar-card" style="flex: 1;">
                 <form method="POST" enctype="multipart/form-data" class="profile-form" id="profile-form-block">
                     
-                    <!-- Avatar Setup Block -->
                     <div class="profile-avatar-wrapper">
                         <div class="avatar-editable">
                             <img src="https://via.placeholder.com/120" alt="User Avatar" class="large-avatar">
@@ -117,11 +111,10 @@
                             <input type="file" id="avatar-input" accept="image/*" style="display: none;">
                         </div>
                         
-                        <!-- DYNAMIC COMPANY NAME & VERIFIED BADGE -->
                         <div class="company-title-container">
                             <h2>{{ company.company_name }}</h2>
                             {% if company.verified %}
-                                <i class="fas fa-badge-check verified-icon" title="Verified Business"></i>
+                                <i class="fas fa-check-circle verified-icon" title="Verified Business"></i>
                             {% endif %}
                         </div>
                         <p class="profile-subtext">Premium Marketplace Member</p>
@@ -129,44 +122,51 @@
 
                     <hr class="form-divider">
 
-                    <!-- Core Details Block -->
                     <div class="form-section">
                         <h3>Contact Information</h3>
                         <div class="input-group">
                             <label for="phone"><i class="fas fa-phone-alt"></i> Phone Number</label>
-                            <input type="tel" id="phone" name="phone" value="{{ company.phone }}" placeholder="+961 70 123 456">
+                            <input type="tel" id="phone" name="phone" value="{{ company.phone or '' }}" placeholder="+961 70 123 456">
                         </div>
                     </div>
 
-                    <!-- Dynamic Services Customizer Block -->
                     <div class="form-section">
                         <h3>My Managed Services</h3>
+
                         <div class="services-management-wrapper">
+
                             <div class="services-tag-cloud" id="services-container">
                                 {% if services %}
                                     {% for service in services %}
-                                        <span class="service-chip">
-                                            {{ service }}
+                                        <span class="service-chip" data-id="{{ service.id }}">
+                                            {{ service.name }}
                                             <button type="button" class="remove-chip">&times;</button>
                                         </span>
                                     {% endfor %}
                                 {% else %}
-                                    <span class="service-chip empty" data-empty="true">
-                                        No services yet
+                                    <span class="service-chip empty" id="empty-placeholder" data-empty="true">
+                                        No services selected yet
                                     </span>
                                 {% endif %}
                             </div>
-                            <div class="add-service-inline">
-                                <input type="text" id="new-service-input" placeholder="e.g. Next.js App Design">
-                                <button type="button" id="add-service-btn" class="btn btn-secondary">
+
+                            <div class="add-service-inline" style="display: flex; gap: 10px; margin-top: 12px;">
+                                <select id="master-service-select" class="form-control" style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #ced4da; background-color: #fff;">
+                                    <option value="" disabled selected>-- Select an available service --</option>
+                                    {% for master_service in all_master_services %}
+                                        <option value="{{ master_service.id }}">{{ master_service.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="button" id="add-service-btn" class="btn btn-secondary" style="padding: 0 15px;">
                                     <i class="fas fa-plus"></i>
                                 </button>
                             </div>
+
                             <input type="hidden" id="services-hidden-payload" name="services">
+
                         </div>
                     </div>
 
-                    <!-- Social Profiles Sync Links Block -->
                     <div class="form-section">
                         <h3>Social Profiles Alignment</h3>
                         <div class="social-input-wrapper">
@@ -176,7 +176,7 @@
                             </div>
                             <div class="addon-input-field">
                                 <span class="addon-icon github"><i class="fab fa-github"></i></span>
-                                <input type="url" name="github" placeholder="https://github.com/username" value="{{company.github or '' }}">
+                                <input type="url" name="github" placeholder="https://github.com/username" value="{{ company.github or '' }}">
                             </div>
                             <div class="addon-input-field">
                                 <span class="addon-icon website"><i class="fas fa-globe"></i></span>
@@ -191,7 +191,6 @@
                 </form>
             </aside>
 
-            <!-- Right Core Container: Tenders Ledger Tab -->
             <main class="profile-main-content" style="flex: 2;">
                 <div class="tenders-ledger-header">
                     <h2>Our Dashboard Feed Overview</h2>
@@ -242,32 +241,36 @@
 
     </div>
 
-    <!-- UI Interaction Scripts Module -->
     <script>
         const servicesContainer = document.getElementById('services-container');
-        const newServiceInput = document.getElementById('new-service-input');
+        const masterServiceSelect = document.getElementById('master-service-select');
         const addServiceBtn = document.getElementById('add-service-btn');
         const hiddenPayloadInput = document.getElementById('services-hidden-payload');
 
+        // Iterates across structural DOM nodes and collects IDs for submission
         function updateHiddenServicesPayload() {
-            const chips = Array.from(servicesContainer.querySelectorAll('.service-chip'));
-            const values = chips
-                .filter(chip => !chip.dataset.empty)
-                .map(chip => {
-                    const textNode = Array.from(chip.childNodes).find(n => n.nodeType === 3);
-                    return textNode ? textNode.textContent.trim() : '';
-                })
-                .filter(v => v.length > 0);
+            const chips = Array.from(servicesContainer.querySelectorAll('.service-chip:not([data-empty])'));
+            const values = chips.map(chip => parseInt(chip.dataset.id, 10)).filter(id => !isNaN(id));
+            
             hiddenPayloadInput.value = JSON.stringify(values);
         }
 
-        function createServiceChip(value) {
-            if (!value || !value.trim()) return;
+        function createServiceChip(id, name) {
+            if (!id || !name) return;
+
+            // Avoid adding duplicate services already contained within the list
+            const existingChips = servicesContainer.querySelectorAll(`.service-chip[data-id="${id}"]`);
+            if (existingChips.length > 0) return;
+
+            // Clear the empty placeholder if present
+            const placeholder = document.getElementById('empty-placeholder');
+            if (placeholder) placeholder.remove();
 
             const span = document.createElement('span');
             span.className = 'service-chip';
+            span.setAttribute('data-id', id);
 
-            const text = document.createTextNode(value.trim() + ' ');
+            const text = document.createTextNode(name + ' ');
             span.appendChild(text);
 
             const btn = document.createElement('button');
@@ -277,6 +280,7 @@
 
             btn.addEventListener('click', () => {
                 span.remove();
+                checkAndShowPlaceholder();
                 updateHiddenServicesPayload();
             });
 
@@ -285,25 +289,37 @@
             updateHiddenServicesPayload();
         }
 
-        addServiceBtn.addEventListener('click', () => {
-            createServiceChip(newServiceInput.value);
-            newServiceInput.value = '';
-        });
+        function checkAndShowPlaceholder() {
+            const activeChips = servicesContainer.querySelectorAll('.service-chip:not([data-empty])');
+            if (activeChips.length === 0 && !document.getElementById('empty-placeholder')) {
+                const span = document.createElement('span');
+                span.className = 'service-chip empty';
+                span.id = 'empty-placeholder';
+                span.setAttribute('data-empty', 'true');
+                span.textContent = 'No services selected yet';
+                servicesContainer.appendChild(span);
+            }
+        }
 
-        newServiceInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                addServiceBtn.click();
+        // Click Trigger Callback Action
+        addServiceBtn.addEventListener('click', () => {
+            const selectedOption = masterServiceSelect.options[masterServiceSelect.selectedIndex];
+            if (selectedOption && selectedOption.value !== "") {
+                createServiceChip(selectedOption.value, selectedOption.text);
+                masterServiceSelect.value = ""; // Reset dropdown element state
             }
         });
 
+        // Setup dynamic actions on server-side items rendered initially
         document.querySelectorAll('.remove-chip').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.target.parentElement.remove();
+                checkAndShowPlaceholder();
                 updateHiddenServicesPayload();
             });
         });
 
+        // Initialize form input data stream tracking bindings
         updateHiddenServicesPayload();
     </script>
 </body>
