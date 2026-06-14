@@ -360,6 +360,32 @@ body {
 }
 
 /* ====================================
+   SEARCH RESULTS
+   ==================================== */
+
+.search-results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: var(--spacing-lg);
+}
+
+.search-results-header h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.search-form {
+    display: flex;
+    width: 100%;
+    align-items: center;
+}
+
+/* ====================================
    TENDER CARD STYLES
    ==================================== */
 

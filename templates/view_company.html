@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ company.company_name or company_user.username }} - FreelanceHub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main_feed.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <a href="{{ url_for('main.feed') }}">
+                    <i class="fas fa-briefcase"></i> FreelanceHub
+                </a>
+            </div>
+            <div class="navbar-right">
+                <a href="{{ url_for('main.feed') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Feed
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Profile Layout Container -->
+    <div class="profile-layout-container">
+
+        <!-- Left Sidebar: Company Info -->
+        <aside class="profile-sidebar-card">
+            <div class="profile-avatar-wrapper">
+                <div class="avatar-editable">
+                    <img src="https://via.placeholder.com/120" alt="Company Avatar" class="large-avatar">
+                </div>
+                <h2>
+                    {{ company.company_name or company_user.username }}
+                    {% if company.verified %}
+                    <i class="fas fa-check-circle" title="Verified Company"></i>
+                    {% endif %}
+                </h2>
+                <p class="profile-subtext">
+                    {% if company.verified %}Verified Company{% else %}Company Profile{% endif %}
+                </p>
+            </div>
+
+            <hr class="form-divider">
+
+            <!-- Contact Information -->
+            <div class="form-section">
+                <h3>Contact Information</h3>
+                {% if company.phone %}
+                <p class="profile-subtext"><i class="fas fa-phone-alt"></i> {{ company.phone }}</p>
+                {% else %}
+                <p class="profile-subtext">No phone number provided.</p>
+                {% endif %}
+            </div>
+
+            <!-- Services Offered -->
+            <div class="form-section">
+                <h3>Services Offered</h3>
+                <div class="services-tag-cloud">
+                    {% if services %}
+                        {% for service in services %}
+                        <span class="service-chip">{{ service.name }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="service-chip empty" data-empty="true">No services listed yet</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Social Profiles -->
+            <div class="form-section">
+                <h3>Social Profiles</h3>
+                <div class="social-input-wrapper">
+                    {% if company.website %}
+                    <div class="addon-input-field">
+                        <span class="addon-icon website"><i class="fas fa-globe"></i></span>
+                        <a href="{{ company.website }}" target="_blank" class="addon-link-text">{{ company.website }}</a>
+                    </div>
+                    {% endif %}
+                    {% if company.linked_in %}
+                    <div class="addon-input-field">
+                        <span class="addon-icon linkedin"><i class="fab fa-linkedin-in"></i></span>
+                        <a href="{{ company.linked_in }}" target="_blank" class="addon-link-text">{{ company.linked_in }}</a>
+                    </div>
+                    {% endif %}
+                    {% if company.github %}
+                    <div class="addon-input-field">
+                        <span class="addon-icon github"><i class="fab fa-github"></i></span>
+                        <a href="{{ company.github }}" target="_blank" class="addon-link-text">{{ company.github }}</a>
+                    </div>
+                    {% endif %}
+                    {% if not company.website and not company.linked_in and not company.github %}
+                    <p class="profile-subtext">No social links provided.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Content: Tenders -->
+        <main class="profile-main-content">
+            <div class="tenders-ledger-header">
+                <h2>Tenders by {{ company.company_name or company_user.username }}</h2>
+                <p>Open opportunities posted by this company will appear here.</p>
+            </div>
+
+            <div class="tender-feed">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                    <h2>No active tenders</h2>
+                    <p>This company hasn't posted any tenders yet.</p>
+                </div>
+            </div>
+        </main>
+
+    </div>
+</body>
+</html>

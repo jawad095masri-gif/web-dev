@@ -135,7 +135,42 @@ def freelancer_setup():
 def feed():
     user_id = session.get("user_id")
     ser = User.query.get(user_id) if user_id else None
-    return render_template("feed.html")
+
+    query = request.args.get("q", "").strip()
+    companies = []
+    if query:
+        companies = (
+            db.session.query(Companyprofile, User)
+            .join(User, Companyprofile.user_id == User.id)
+            .filter(
+                db.or_(
+                    Companyprofile.company_name.ilike(f"%{query}%"),
+                    User.username.ilike(f"%{query}%")
+                )
+            )
+            .all()
+        )
+
+    return render_template("feed.html", query=query, companies=companies)
+
+
+@main_bp.route("/company/<int:company_id>")
+def company_profile(company_id):
+    company = Companyprofile.query.get_or_404(company_id)
+    company_user = User.query.get(company.user_id)
+
+    service_ids = []
+    if company.services:
+        service_ids = [int(x) for x in str(company.services).split(",") if x.strip().isdigit()]
+
+    services = Service.query.filter(Service.id.in_(service_ids)).all() if service_ids else []
+
+    return render_template(
+        "view_company.html",
+        company=company,
+        company_user=company_user,
+        services=services
+    )
 
 
 @main_bp.route("/feed/profile", methods=["GET", "POST"])
@@ -170,7 +205,7 @@ def profile():
     service_ids = []
     
     if user_company and user_company.services:
-        service_ids = [int(x) for x in user_company.services.split(",") if x.strip().isdigit()]
+        service_ids = [int(x) for x in str(user_company.services).split(",") if x.strip().isdigit()]
  
     services = []
     if service_ids:
