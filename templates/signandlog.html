@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign and Log</title>
 
-  <link rel="stylesheet" href="/static/css/signandlog.css">
+  <link rel="stylesheet" href="../static/css/signandlog.css">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,7 @@
   <div class="container">
 
     <div class="logo">
-      <img src="/static/img/logo.png" alt="logo">
+      <img src="../static/img/logo.png" alt="logo">
     </div>
 
     <div class="text">
@@ -37,16 +37,16 @@
     <div class="wrapper">
 
       <div class="navbar">
-        <button class="tab active" id="loginTab">Login</button>
-        <button class="tab" id="signupTab">Sign Up</button>
+        <button class="tab{{ ' active' if active_tab != 'signup' else '' }}" id="loginTab">Login</button>
+        <button class="tab{{ ' active' if active_tab == 'signup' else '' }}" id="signupTab">Sign Up</button>
       </div>
 
       <div class="form-wrapper">
 
         <!-- LOGIN -->
-        <form id="loginForm" class="form active" method="POST">
+        <form id="loginForm" class="form{{ ' active' if active_tab != 'signup' else '' }}" method="POST">
 
-          <input type="email" placeholder="Email or Username" required name="email">
+          <input type="email" placeholder="Email or Username" required name="email" value="{{ email if active_tab != 'signup' else '' }}">
           <input type="password" placeholder="Password" required name="password">
 
           <div class="form-footer">
@@ -66,10 +66,10 @@
         </form>
 
         <!-- SIGNUP -->
-        <form id="signupForm" class="form" method="POST">
+        <form id="signupForm" class="form{{ ' active' if active_tab == 'signup' else '' }}" method="POST">
 
-          <input type="text" placeholder="Username" required name="username">
-          <input type="email" placeholder="Email" required name="email">
+          <input type="text" placeholder="Username" required name="username" value="{{ username if active_tab == 'signup' else '' }}">
+          <input type="email" placeholder="Email" required name="email" value="{{ email if active_tab == 'signup' else '' }}">
           <input type="password" placeholder="Password" required name="password">
 
           <button type="submit" name="action" value="register">
@@ -83,18 +83,18 @@
   </div>
 
   <!-- FLASH MESSAGES -->
-  {% with messages = get_flashed_messages() %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-      {% for message in messages %}
-        <div class="flash-message">
+      {% for category, message in messages %}
+        <div class="flash-message flash-{{ category }}">
           {{ message }}
         </div>
       {% endfor %}
     {% endif %}
   {% endwith %}
 
-</body>
+  <script src="../static/javascript/signandlog.js"></script>
 
-<script src="/static/javascript/singandlog.js"></script>
+</body>
 
 </html>

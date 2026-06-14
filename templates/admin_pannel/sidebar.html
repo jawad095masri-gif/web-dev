@@ -1,8 +1,11 @@
- 
+
 <head>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/sidebar.css') }}">
 </head>
-<nav class="sidebar">
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<nav class="sidebar" id="sidebar">
 
     <img src="../../static/img/logo.png"
          class="logo"
@@ -33,4 +36,26 @@
     </a>
 
 </nav>
- 
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        if (!menuToggle || !sidebar || !sidebarOverlay) return;
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('active');
+        }
+
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            sidebarOverlay.classList.toggle('active');
+        });
+
+        sidebarOverlay.addEventListener('click', closeSidebar);
+    });
+</script>
+

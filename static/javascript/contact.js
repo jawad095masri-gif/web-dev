@@ -1,12 +1,35 @@
-// Initialize EmailJS
-emailjs.init('YVD8uM5488M0iCDDq');
-
 // Get the form element
 const contactForm = document.getElementById('contactForm');
+const toast = document.getElementById('toast');
+
+// Initialize EmailJS (guarded in case the CDN script failed to load)
+if (typeof emailjs !== 'undefined') {
+  emailjs.init('YVD8uM5488M0iCDDq');
+}
+
+let toastTimeout;
+
+// Show a temporary toast notification
+function showToast(message, type) {
+  const icon = type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation';
+  toast.innerHTML = `<i class="${icon}"></i><span>${message}</span>`;
+  toast.className = `toast show ${type}`;
+
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 5000);
+}
 
 // Handle form submission
 contactForm.addEventListener('submit', function(event) {
   event.preventDefault();
+
+  if (typeof emailjs === 'undefined') {
+    console.log('EmailJS failed to load.');
+    showToast('Unable to send your message right now. Please try again later.', 'error');
+    return;
+  }
 
   // Get form values
   const userName = document.getElementById('user_name').value;
@@ -29,10 +52,10 @@ contactForm.addEventListener('submit', function(event) {
     templateParams
   ).then(function(response) {
     console.log('Email sent successfully!', response.status, response.text);
-    alert('Thank you! Your message has been sent successfully.');
+    showToast("Thank you for contacting us! We've received your message and will get back to you shortly.", 'success');
     contactForm.reset();
   }, function(error) {
     console.log('Failed to send email:', error);
-    alert('Failed to send message. Please try again later.');
+    showToast('Something went wrong while sending your message. Please try again later.', 'error');
   });
 });

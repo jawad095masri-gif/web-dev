@@ -2,11 +2,23 @@
     box-sizing: border-box;
 }
 
+html{
+    scroll-behavior: smooth;
+}
+
 body{
     margin: 0;
     padding: 0;
     font-family: Arial, sans-serif;
     background: #EEF3F8;
+}
+
+.full-width-image {
+    width: 100%;
+    height: fit-content;
+    object-fit: cover; /* keeps image nicely cropped */
+    display: block;
+    padding: 20px; /* optional spacing around the image */
 }
 
 /* HEADER */
@@ -503,6 +515,7 @@ header{
  .about{
     width:100%;
     min-height:100vh;
+    scroll-margin-top: 100px;
     padding:100px 8%;
     display:flex;
     align-items:center;
@@ -797,4 +810,191 @@ header{
     text-align:center;
     color:rgba(247,250,252,0.6);
     font-size:.9rem;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+@media (max-width: 768px) {
+    .container{
+        height: 80px;
+        padding: 0 15px;
+    }
+
+    .logo img{
+        width: 150px;
+    }
+
+    .navitems{
+        gap: 15px;
+    }
+
+    .navitems a{
+        font-size: 0.9rem;
+    }
+
+    .rightnav a{
+        padding: 8px 12px;
+        font-size: 0.9rem;
+    }
+
+    .hero{
+        padding: 50px 20px;
+        min-height: auto;
+        background: #F7FAFC;
+    }
+
+    .hero-content{
+        max-width: 100%;
+        background: none;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .hero-content h1{
+        font-size: 32px;
+    }
+
+    .features{
+        flex-direction: column;
+        padding: 50px 20px;
+    }
+
+    .texts{
+        flex: none;
+        min-width: 100%;
+    }
+
+    .texts h1{
+        font-size: 48px;
+        margin-left: 0;
+        text-align: center;
+    }
+
+    .texts p{
+        margin-left: 0;
+        text-align: center;
+    }
+
+    .cards{
+        justify-content: center;
+    }
+
+    .card{
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .about{
+        padding: 60px 6%;
+        gap: 40px;
+    }
+
+    .about-image,
+    .about-content{
+        min-width: 100%;
+    }
+
+    .about-content h1{
+        font-size: 2.2rem;
+    }
+
+    .benefits{
+        padding: 60px 6%;
+    }
+
+    .benefits h1{
+        font-size: 2.2rem;
+    }
+
+    .benefit-container,
+    .about-list{
+        grid-template-columns: 1fr;
+    }
+
+    .footer{
+        padding: 60px 6% 25px;
+    }
+
+    .footer-container{
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container{
+        height: auto;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .logo,
+    .navitems,
+    .rightnav{
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+
+    .logo img{
+        width: 120px;
+    }
+
+    .navitems{
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .navitems a{
+        font-size: 0.8rem;
+    }
+
+    .rightnav a{
+        padding: 6px 10px;
+        font-size: 0.8rem;
+        margin-right: 0;
+    }
+
+    .hero-content h1{
+        font-size: 26px;
+    }
+
+    .hero-content p{
+        font-size: 14px;
+    }
+
+    .hero-buttons{
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-buttons a{
+        text-align: center;
+    }
+
+    .texts h1{
+        font-size: 36px;
+    }
+
+    .text-step h1{
+        font-size: 28px;
+    }
+
+    .about-content h1{
+        font-size: 1.6rem;
+    }
+
+    .benefits h1{
+        font-size: 1.6rem;
+    }
+
+    .footer-container{
+        grid-template-columns: 1fr;
+    }
+
+    .footer-brand img{
+        width: 100px;
+    }
 }

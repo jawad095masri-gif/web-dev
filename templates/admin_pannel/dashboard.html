@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard</title>
 
     <link rel="stylesheet" href="../../static/css/admin/dashboard.css">
@@ -10,9 +11,11 @@
 
 <body>
 
-    
- 
-        <nav class="sidebar">
+
+
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <nav class="sidebar" id="sidebar">
 
             <img src="../../static/img/logo.png" class="logo" alt="Logo">
 
@@ -30,12 +33,17 @@
 
         </nav>
 
-      
- 
+
+
     <main class="main">
 
     <!-- HEADER -->
     <div class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
         <h1>Dashboard</h1>
         <div class="user-box">Admin</div>
     </div>
@@ -110,6 +118,24 @@
     </div>
 
 </main>
+
+<script>
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    function closeSidebar() {
+        sidebar.classList.remove('open');
+        sidebarOverlay.classList.remove('active');
+    }
+
+    menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        sidebarOverlay.classList.toggle('active');
+    });
+
+    sidebarOverlay.addEventListener('click', closeSidebar);
+</script>
 
 </body>
 
