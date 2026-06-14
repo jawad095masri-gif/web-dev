@@ -10,11 +10,19 @@ from app.models.users.freelance import free_lanceprofile
 from app.verification_req import VerificationRequest
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+# Verification document target directory
 UPLOAD_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "verification_docs"))
+# Company profile logo target directory
+PROFILE_UPLOAD_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "profile_pics"))
+
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
+ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def allowed_image(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_IMAGE_EXTENSIONS
 
 main_bp = Blueprint("main", __name__)
 
@@ -152,6 +160,20 @@ def profile():
             user_company.linked_in = request.form.get("linkedin")
             user_company.website = request.form.get("website")
             user_company.github = request.form.get("github")
+
+            # --- PROFILE IMAGE STORAGE ENGINE ---
+            if 'profile_image' in request.files:
+                file = request.files['profile_image']
+                if file and file.filename != '' and allowed_image(file.filename):
+                    filename = secure_filename(file.filename)
+                    unique_filename = f"avatar_{user_company.id}_{filename}"
+                    
+                    os.makedirs(PROFILE_UPLOAD_FOLDER, exist_ok=True)
+                    
+                    file_path = os.path.join(PROFILE_UPLOAD_FOLDER, unique_filename)
+                    file.save(file_path)
+                    
+                    user_company.profile_image = f"uploads/profile_pics/{unique_filename}"
 
             services_json = request.form.get("services")
             if services_json:

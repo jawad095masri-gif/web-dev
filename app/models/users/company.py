@@ -11,3 +11,4 @@ class Companyprofile(db.Model):
     linked_in = db.Column(db.String(255))
     website = db.Column(db.String(255))
     github = db.Column(db.String(255))
+    profile_image = db.Column(db.String(255), default='uploads/profile_pics/default_profile.png')
