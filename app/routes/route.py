@@ -1,4 +1,6 @@
-from flask import Blueprint, redirect, render_template, request, session, url_for
+import os
+from flask import Blueprint, current_app, redirect, render_template, request, session, url_for
+from werkzeug.utils import secure_filename
 from app.extensions import db
 from app.models.service import Service
 from app.models.users.user import User, UserRole
@@ -99,10 +101,17 @@ def company_setup():
 
         company_name = request.form.get("company_name")
         selected_services = request.form.getlist("services")
+        selected_objs = Service.query.filter(Service.id.in_(selected_services)).all()
 
-         
         company.company_name = company_name
-        company.services = ",".join(selected_services)
+        company.services = ",".join(s.name for s in selected_objs)
+
+        document = request.files.get("document")
+
+        if document and document.filename:
+            filename = secure_filename(f"company_{company.id}_{document.filename}")
+            document.save(os.path.join(current_app.config["UPLOAD_FOLDER"], filename))
+            company.document = filename
 
         db.session.commit()
 
@@ -171,16 +180,19 @@ def profile():
             if services:
                 user_company.services = ",".join(json.loads(services))
 
+            document = request.files.get("document")
+
+            if document and document.filename:
+                filename = secure_filename(f"company_{user_company.id}_{document.filename}")
+                document.save(os.path.join(current_app.config["UPLOAD_FOLDER"], filename))
+                user_company.document = filename
+
             db.session.commit()
 
-    service_ids = []
+    services = []
 
     if user_company and user_company.services:
-        service_ids = [int(x) for x in user_company.services.split(",") if x]
-
-    services = []
-    if service_ids:
-        services = Service.query.filter(Service.id.in_(service_ids)).all()
+        services = [s.strip() for s in user_company.services.split(",") if s.strip()]
 
     return render_template(
         "profile.html",
@@ -188,14 +200,3 @@ def profile():
         company=user_company,
         services=services
     )
-        
-       
-     
-
-    if user_company and user_company.services:
-     services_list = []
-     services_list = user_company.services.split(",")
-
-
-    return render_template("profile.html", user=user,company=user_company,services=services_list ) 
-    

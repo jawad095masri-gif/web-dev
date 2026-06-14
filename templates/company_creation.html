@@ -16,7 +16,7 @@
 
         <h1 class="title">Create Your Company Profile</h1>
 
-        <form method="POST">
+        <form method="POST" enctype="multipart/form-data">
 
             <!-- COMPANY NAME -->
             <label>Company Name</label>
@@ -37,6 +37,11 @@
                 {% endfor %}
 
             </div>
+
+            <!-- VERIFICATION DOCUMENT -->
+            <h2 class="section-title">Verification Document</h2>
+            <label>Upload a business registration document, license, or other proof of company identity</label>
+            <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png">
 
             <!-- SUBMIT -->
             <button type="submit" class="submit-btn">

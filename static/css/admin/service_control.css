@@ -24,14 +24,22 @@ body {
 
 .main-content {
     flex: 1;
+    min-width: 0;
     padding: 40px;
 }
 
 /* TOPBAR */
 
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
 .topbar h1 {
     color: var(--primary);
-    margin-bottom: 30px;
+    margin-bottom: 0;
     font-size: 28px;
 }
 
@@ -122,4 +130,38 @@ td {
 .delete-btn:hover {
     background: #C53030;
 }
- 
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+@media (max-width: 900px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    form {
+        flex-direction: column;
+    }
+
+    form input,
+    form button {
+        width: 100%;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .card table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}
+

@@ -1,6 +1,7 @@
 from app.extensions import db
 from app.models.users.user import User, UserRole
 from flask import Blueprint, flash, request, render_template, redirect, url_for, session
+from werkzeug.security import generate_password_hash, check_password_hash
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -19,16 +20,16 @@ def register():
             username = request.form.get('username')
 
             if User.query.filter_by(email=email).first():
-                flash("Email already exists")
-                return render_template("signandlog.html")
+                flash("Email already exists", "error")
+                return render_template("signandlog.html", active_tab="signup", email=email, username=username)
 
             if User.query.filter_by(username=username).first():
-                flash("Username already exists")
-                return render_template("signandlog.html")
+                flash("Username already exists", "error")
+                return render_template("signandlog.html", active_tab="signup", email=email, username=username)
 
             new_user = User(
                 email=email,
-                password=password,
+                password=generate_password_hash(password),
                 username=username,
                 role=UserRole.FREELANCER
             )
@@ -47,13 +48,13 @@ def register():
 
             user = User.query.filter_by(email=email).first()
 
-            if user and user.password == password:
+            if user and check_password_hash(user.password, password):
 
                 session['user_id'] = user.id
 
                 return redirect(url_for('main.roles'))
 
-            flash("Invalid email or password")
-            return render_template("signandlog.html")
+            flash("Invalid email or password", "error")
+            return render_template("signandlog.html", active_tab="login", email=email)
 
     return render_template("signandlog.html")

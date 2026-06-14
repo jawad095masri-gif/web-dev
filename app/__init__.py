@@ -1,3 +1,4 @@
+import os
 from flask import Flask
 from app.extensions import db
 
@@ -8,6 +9,9 @@ def create_app():
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.db"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["SECRET_KEY"] = "secret"
+
+    app.config["UPLOAD_FOLDER"] = os.path.join(app.static_folder, "uploads", "verification_docs")
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
     db.init_app(app)
 

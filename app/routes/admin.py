@@ -22,6 +22,40 @@ def dashboard():
         total_services=total_services,
         pending_tenders=pending_tenders
     )
+@admin_bp.route("/verifications", methods=["GET", "POST"])
+def verifications():
+
+    if request.method == "POST":
+        company_id = request.form.get("company_id")
+        action = request.form.get("action")
+
+        company = Companyprofile.query.get(company_id)
+
+        if company:
+            if action == "approve":
+                company.verified = True
+                company.rejected = False
+            elif action == "reject":
+                company.verified = False
+                company.rejected = True
+            elif action == "revoke":
+                company.verified = False
+                company.rejected = False
+            db.session.commit()
+
+        return redirect(url_for("admin.verifications"))
+
+    pending_companies = Companyprofile.query.filter_by(verified=False, rejected=False).all()
+    verified_companies = Companyprofile.query.filter_by(verified=True).all()
+    rejected_companies = Companyprofile.query.filter_by(rejected=True).all()
+
+    return render_template(
+        "admin_pannel/verification.html",
+        pending_companies=pending_companies,
+        verified_companies=verified_companies,
+        rejected_companies=rejected_companies
+    )
+
 @admin_bp.route("/services", methods=["GET", "POST"])
 def services_control():
 
