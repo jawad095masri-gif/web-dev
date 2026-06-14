@@ -7,8 +7,6 @@ class Companyprofile(db.Model):
     company_name = db.Column(db.String(120), nullable=False)
     services = db.Column(db.Integer, nullable=True) 
     verified = db.Column(db.Boolean, default=False)
-    rejected = db.Column(db.Boolean, default=False)
-    document = db.Column(db.String(255))
     phone = db.Column(db.String(20))
     linked_in = db.Column(db.String(255))
     website = db.Column(db.String(255))
