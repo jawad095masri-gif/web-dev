@@ -27,7 +27,7 @@
                 <!-- Search Companies -->
                 <div class="navbar-search">
                     <form action="{{ url_for('main.feed') }}" method="GET" class="search-form">
-                        <input type="text" name="q" class="search-input" placeholder="Search companies..." value="{{ query or '' }}">
+                        <input type="text" name="q" id="company-search-input" class="search-input" placeholder="Search companies..." value="{{ query or '' }}">
                         <button type="submit" class="search-btn">
                             <i class="fas fa-search"></i>
                         </button>
@@ -140,7 +140,7 @@
                 </div>
                 <h2>No tenders available yet</h2>
                 <p>Check back soon or adjust your filters to find more opportunities</p>
-                <a href="#" class="btn btn-primary">Browse All Tenders</a>
+                <a href="{{ url_for('main.feed') }}" class="btn btn-primary">Browse All Tenders</a>
             </div>
             {% else %}
 
@@ -262,6 +262,16 @@
         burgerMenuBtn.addEventListener('click', openDrawer);
         closeDrawerBtn.addEventListener('click', closeDrawer);
         drawerOverlay.addEventListener('click', closeDrawer);
+
+        {% if query %}
+        // Erasing the search text returns to the default feed, same as clicking Clear
+        const companySearchInput = document.getElementById('company-search-input');
+        companySearchInput.addEventListener('input', () => {
+            if (companySearchInput.value.trim() === '') {
+                window.location.href = "{{ url_for('main.feed') }}";
+            }
+        });
+        {% endif %}
     </script>
 </body>
 </html>

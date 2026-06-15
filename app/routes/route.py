@@ -1,5 +1,6 @@
 import json
 import os
+from datetime import datetime
 from flask import Blueprint, redirect, render_template, request, session, url_for
 from werkzeug.utils import secure_filename
 from app.extensions import db
@@ -8,6 +9,9 @@ from app.models.users.user import User, UserRole
 from app.models.users.company import Companyprofile
 from app.models.users.freelance import free_lanceprofile
 from app.verification_req import VerificationRequest
+from app.tender import Tender
+from app.tenderapplication import TenderApplication
+from app.saved_tender import SavedTender
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 # Verification document target directory
@@ -144,6 +148,26 @@ def feed():
     user_id = session.get("user_id")
     ser = User.query.get(user_id) if user_id else None
 
+    if request.method == "POST":
+        user_company = Companyprofile.query.filter_by(user_id=user_id).first() if user_id else None
+        if user_company:
+            title = request.form.get("title", "").strip()
+            description = request.form.get("description", "").strip()
+            budget = request.form.get("budget")
+            deadline = request.form.get("deadline")
+
+            new_tender = Tender(
+                title=title,
+                description=description,
+                company_id=user_company.id,
+                budget=float(budget) if budget else None,
+                deadline=datetime.strptime(deadline, "%Y-%m-%d") if deadline else None,
+            )
+            db.session.add(new_tender)
+            db.session.commit()
+
+        return redirect(url_for("main.feed"))
+
     query = request.args.get("q", "").strip()
     companies = []
     if query:
@@ -159,7 +183,43 @@ def feed():
             .all()
         )
 
-    return render_template("feed.html", query=query, companies=companies)
+    tenders = []
+    if not query:
+        tenders = Tender.query.filter_by(status="open").order_by(Tender.created_at.desc()).all()
+
+    return render_template("feed.html", query=query, companies=companies, tenders=tenders)
+
+
+@main_bp.route("/tender/<int:tender_id>/apply", methods=["POST"])
+def apply_tender(tender_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("auth.signandlog"))
+
+    Tender.query.get_or_404(tender_id)
+
+    existing = TenderApplication.query.filter_by(user_id=user_id, tender_id=tender_id).first()
+    if not existing:
+        db.session.add(TenderApplication(user_id=user_id, tender_id=tender_id))
+        db.session.commit()
+
+    return redirect(url_for("main.feed"))
+
+
+@main_bp.route("/tender/<int:tender_id>/save", methods=["POST"])
+def save_tender(tender_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("auth.signandlog"))
+
+    Tender.query.get_or_404(tender_id)
+
+    existing = SavedTender.query.filter_by(user_id=user_id, tender_id=tender_id).first()
+    if not existing:
+        db.session.add(SavedTender(user_id=user_id, tender_id=tender_id))
+        db.session.commit()
+
+    return redirect(url_for("main.feed"))
 
 
 @main_bp.route("/company/<int:company_id>")
@@ -231,12 +291,17 @@ def profile():
 
     all_master_services = Service.query.all()
 
+    tenders = []
+    if user_company:
+        tenders = Tender.query.filter_by(company_id=user_company.id).order_by(Tender.created_at.desc()).all()
+
     return render_template(
         "profile.html",
         user=user,
         company=user_company,
         services=services,
-        all_master_services=all_master_services   
+        all_master_services=all_master_services,
+        tenders=tenders
     )
 
 
