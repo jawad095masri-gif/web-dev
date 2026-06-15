@@ -4,11 +4,312 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your Offer - {{ tender.title }} - FreelanceHub</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/main_feed.css') }}">
+    <style>
+        :root {
+            --bg-app: #f6f8fa;
+            --bg-card: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-subtle: #94a3b8;
+            --border: #e2e8f0;
+            
+            /* Status Colors */
+            --color-pending: #d97706;
+            --bg-pending: #fef3c7;
+            --color-accepted: #16a34a;
+            --bg-accepted: #dcfce7;
+            --color-rejected: #dc2626;
+            --bg-rejected: #fee2e2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 3rem;
+        }
+
+        /* Top Navigation Bar */
+        .navbar {
+            background-color: var(--bg-card);
+            height: 64px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-logo a {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Layout Layout Setup */
+        .page-container {
+            max-width: 1000px;
+            margin: 2rem auto 0 auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Card Component Configurations */
+        .offer-panel {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .panel-body {
+            padding: 1.5rem;
+        }
+
+        /* Tender Details Meta Blocks */
+        .company-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .company-icon-wrapper {
+            width: 42px;
+            height: 42px;
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .company-name-text {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .tender-timestamp {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        .tender-main-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 1rem;
+        }
+
+        .tender-desc-text {
+            font-size: 0.975rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Metric Grid Blocks */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            background-color: var(--bg-app);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .metric-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-subtle);
+            letter-spacing: 0.05em;
+        }
+
+        .metric-value {
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+
+        .metric-value.budget { color: var(--color-accepted); }
+        .metric-value.deadline { color: var(--color-rejected); }
+
+        /* Dynamic Status Badges */
+        .status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        .status-pending { background-color: var(--bg-pending); color: var(--color-pending); }
+        .status-accepted { background-color: var(--bg-accepted); color: var(--color-accepted); }
+        .status-rejected { background-color: var(--bg-rejected); color: var(--color-rejected); }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group:last-of-type {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            background-color: var(--bg-app);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .input-control:focus {
+            border-color: var(--primary);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 243, 0.1);
+        }
+
+        textarea.input-control {
+            resize: vertical;
+        }
+
+        input[type="file"].input-control {
+            padding: 0.6rem 0.75rem;
+            cursor: pointer;
+        }
+
+        /* Buttons Framework */
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            width: 100%;
+        }
+
+        .btn-primary-style {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary-style:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary-style {
+            background-color: #ffffff;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .btn-secondary-style:hover {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+        }
+
+        .document-preview-box {
+            margin: 0.5rem 0 1.25rem 0;
+        }
+
+        .immutable-notice {
+            background-color: var(--bg-app);
+            border-left: 4px solid var(--text-subtle);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive Viewports Optimization */
+        @media (min-width: 768px) {
+            .page-container {
+                grid-template-columns: 1.2fr 1fr;
+                align-items: start;
+            }
+            .btn-action {
+                width: auto;
+            }
+            .btn-submit-full {
+                width: 100%;
+            }
+        }
+    </style>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <!-- Top Navigation Bar -->
+
     <nav class="navbar">
         <div class="navbar-container">
             <div class="navbar-logo">
@@ -16,117 +317,133 @@
                     <i class="fas fa-briefcase"></i> FreelanceHub
                 </a>
             </div>
-            <div class="navbar-right">
-                <a href="{{ url_for('main.feed') }}" class="btn btn-secondary">
+            <div>
+                <a href="{{ url_for('main.feed') }}" class="btn-action btn-secondary-style" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
                     <i class="fas fa-arrow-left"></i> Back to Feed
                 </a>
             </div>
         </div>
     </nav>
 
-    <div class="main-container" style="grid-template-columns: 1fr;">
-        <main class="feed-container">
-            <!-- Tender Summary -->
-            <article class="tender-card">
-                <div class="card-header">
-                    <div class="company-info">
-                        <div class="company-avatar"><i class="fas fa-building"></i></div>
-                        <div class="company-details">
-                            <h3 class="company-name">{{ tender.company.company_name }}</h3>
-                            <span class="tender-date">
-                                <i class="fas fa-clock"></i>
-                                {{ tender.created_at.strftime('%B %d, %Y') if tender.created_at else 'Recently posted' }}
-                            </span>
+    <div class="page-container">
+        
+        <main class="offer-panel">
+            <div class="panel-header">
+                <h3 class="panel-title">Tender Details</h3>
+            </div>
+            <div class="panel-body">
+                <div class="company-row">
+                    <div class="company-icon-wrapper">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div>
+                        <div class="company-name-text">{{ tender.company.company_name }}</div>
+                        <div class="tender-timestamp">
+                            <i class="far fa-clock"></i> 
+                            {{ tender.created_at.strftime('%B %d, %Y') if tender.created_at else 'Recently posted' }}
                         </div>
                     </div>
-                </div>
-                <div class="card-body">
-                    <h2 class="tender-title">{{ tender.title }}</h2>
-                    <p class="tender-description">{{ tender.description }}</p>
-                    <div class="tender-details">
-                        <div class="detail-item">
-                            <span class="detail-label">Budget</span>
-                            <span class="detail-value budget">
-                                {% if tender.budget %}${{ "{:,.2f}".format(tender.budget) }}{% else %}TBD{% endif %}
-                            </span>
-                        </div>
-                        <div class="detail-item">
-                            <span class="detail-label">Deadline</span>
-                            <span class="detail-value deadline">
-                                {{ tender.deadline.strftime('%b %d, %Y') if tender.deadline else 'Open' }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </article>
-
-            <!-- Your Offer -->
-            <article class="tender-card">
-                <div class="card-header">
-                    <h3 class="bids-heading">Your Offer</h3>
-                    {% if application %}
-                    <div class="card-badge bid-status-badge bid-status-{{ application.status }}">
-                        {{ application.status|capitalize }}
-                    </div>
-                    {% endif %}
                 </div>
 
-                <div class="card-body">
-                    {% if application and application.status != "pending" %}
-                    <div class="tender-details">
-                        <div class="detail-item">
-                            <span class="detail-label">Proposed Price</span>
-                            <span class="detail-value budget">
-                                {% if application.proposed_price %}
-                                    ${{ "{:,.2f}".format(application.proposed_price) }}
-                                {% else %}
-                                    Not specified
-                                {% endif %}
-                            </span>
-                        </div>
+                <h2 class="tender-main-title">{{ tender.title }}</h2>
+                <p class="tender-desc-text">{{ tender.description }}</p>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <span class="metric-label">Client Budget</span>
+                        <span class="metric-value budget">
+                            {% if tender.budget %}${{ "{:,.2f}".format(tender.budget) }}{% else %}TBD{% endif %}
+                        </span>
                     </div>
-                    {% if application.message %}
-                    <p class="tender-description">{{ application.message }}</p>
-                    {% endif %}
-                    {% if application.document_path %}
-                    <div class="offer-document-link">
-                        <a href="{{ url_for('static', filename=application.document_path) }}" target="_blank" class="btn btn-secondary btn-full">
-                            <i class="fas fa-file-alt"></i> View Submitted Documentation
+                    <div class="metric-card">
+                        <span class="metric-label">Closing Deadline</span>
+                        <span class="metric-value deadline">
+                            {{ tender.deadline.strftime('%b %d, %Y') if tender.deadline else 'Open' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <aside class="offer-panel">
+            <div class="panel-header">
+                <h3 class="panel-title">Your Proposal</h3>
+                {% if application %}
+                <span class="status-badge status-{{ application.status }}">
+                    {{ application.status }}
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="panel-body">
+                {% if application and application.status != "pending" %}
+                <div class="form-group">
+                    <label>Your Proposed Price</label>
+                    <div class="metric-value budget" style="font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem;">
+                        {% if application.proposed_price %}
+                            ${{ "{:,.2f}".format(application.proposed_price) }}
+                        {% else %}
+                            Not specified
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if application.message %}
+                <div class="form-group">
+                    <label>Proposal Message</label>
+                    <p class="tender-desc-text" style="margin-bottom: 0;">{{ application.message }}</p>
+                </div>
+                {% endif %}
+
+                {% if application.document_path %}
+                <div class="document-preview-box">
+                    <a href="{{ url_for('static', filename=application.document_path) }}" target="_blank" class="btn-action btn-secondary-style">
+                        <i class="fas fa-file-pdf"></i> View Submitted Document
+                    </a>
+                </div>
+                {% endif %}
+
+                <div class="immutable-notice">
+                    <i class="fas fa-info-circle"></i> This proposal has been processed ({{ application.status }}) and can no longer be modified.
+                </div>
+
+                {% else %}
+                <form method="POST" action="{{ url_for('main.tender_offer', tender_id=tender.id) }}" enctype="multipart/form-data">
+                    
+                    <div class="form-group">
+                        <label for="proposed_price">Your Quote ($)</label>
+                        <input type="number" id="proposed_price" name="proposed_price" class="input-control"
+                               placeholder="0.00" min="0" step="0.01"
+                               value="{{ application.proposed_price if application and application.proposed_price else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Cover Letter / Pitch</label>
+                        <textarea id="message" name="message" class="input-control" rows="5"
+                                  placeholder="Introduce your skillsets and detail how you map out completing this objective...">{{ application.message if application else '' }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="document">Supporting Documentation (PDF, PNG, JPG)</label>
+                        <input type="file" id="document" name="document" class="input-control" accept=".pdf,.png,.jpg,.jpeg">
+                    </div>
+
+                    {% if application and application.document_path %}
+                    <div class="document-preview-box">
+                        <a href="{{ url_for('static', filename=application.document_path) }}" target="_blank" class="btn-action btn-secondary-style" style="width:100%">
+                            <i class="far fa-file-alt"></i> View Current Attached Document
                         </a>
                     </div>
                     {% endif %}
-                    <p class="tender-description">This offer has already been {{ application.status }} and can no longer be edited.</p>
 
-                    {% else %}
-                    <form method="POST" action="{{ url_for('main.tender_offer', tender_id=tender.id) }}" enctype="multipart/form-data" class="bid-form">
-                        <label for="proposed_price">Your Price ($)</label>
-                        <input type="number" id="proposed_price" name="proposed_price" class="bid-price-input"
-                               placeholder="Your price ($)" min="0" step="0.01"
-                               value="{{ application.proposed_price if application and application.proposed_price else '' }}" required>
-
-                        <label for="message">Message</label>
-                        <textarea id="message" name="message" class="bid-price-input" rows="4"
-                                  placeholder="Describe your proposal...">{{ application.message if application else '' }}</textarea>
-
-                        <label for="document">Supporting Documentation (PDF, PNG, JPG)</label>
-                        <input type="file" id="document" name="document" class="bid-price-input" accept=".pdf,.png,.jpg,.jpeg">
-
-                        {% if application and application.document_path %}
-                        <div class="offer-document-link">
-                            <a href="{{ url_for('static', filename=application.document_path) }}" target="_blank" class="btn btn-secondary btn-full">
-                                <i class="fas fa-file-alt"></i> View Current Documentation
-                            </a>
-                        </div>
-                        {% endif %}
-
-                        <button type="submit" class="btn btn-primary btn-full">
-                            <i class="fas fa-paper-plane"></i> {% if application %}Update Offer{% else %}Submit Offer{% endif %}
-                        </button>
-                    </form>
-                    {% endif %}
-                </div>
-            </article>
-        </main>
+                    <button type="submit" class="btn-action btn-primary-style btn-submit-full">
+                        <i class="fas fa-paper-plane"></i> {% if application %}Update Proposal{% else %}Submit Proposal{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </aside>
     </div>
+
 </body>
 </html>

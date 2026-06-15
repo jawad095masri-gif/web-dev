@@ -5,26 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tender Feed - FreelanceHub</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main_feed.css') }}">
-    <!-- Optional: Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <!-- Top Navigation Bar -->
     <nav class="navbar">
         <div class="navbar-container">
-            <!-- Logo -->
             <div class="navbar-logo">
                 <a href="/">
                     <i class="fas fa-briefcase"></i> FreelanceHub
                 </a>
             </div>
 
-            <!-- Search Bars Group -->
             <div class="navbar-search-group">
-                <!-- Search Tenders -->
-                 
-                
-                <!-- Search Companies -->
                 <div class="navbar-search">
                     <form action="{{ url_for('main.feed') }}" method="GET" class="search-form">
                         <input type="text" name="q" id="company-search-input" class="search-input" placeholder="Search companies..." value="{{ query or '' }}">
@@ -35,7 +27,6 @@
                 </div>
             </div>
 
-            <!-- Right Navigation Items -->
             <div class="navbar-right">
                 <div class="nav-item">
                     <button class="notification-btn">
@@ -48,7 +39,6 @@
                     <img src="https://via.placeholder.com/40" alt="Profile" class="profile-avatar" onclick="window.location.href='/feed/profile'">
                 </div>
 
-                <!-- Burger Menu (Triggers Right Drawer) -->
                 <button class="burger-menu" aria-label="Toggle Menu">
                     <i class="fas fa-bars"></i>
                 </button>
@@ -56,40 +46,12 @@
         </div>
     </nav>
 
-    <!-- Overlay Backdrop for Drawer -->
+    <!-- Overlay remains for responsive backdrop overlay background blur effect -->
     <div class="drawer-overlay"></div>
 
-    <!-- Right-Side Navigation Drawer -->
-    <aside class="right-drawer">
-        <div class="drawer-header">
-            <h3>Menu</h3>
-            <button class="drawer-close-btn">&times;</button>
-        </div>
-        <div class="drawer-menu">
-            <a href="#" class="drawer-item active">
-                <i class="fas fa-home"></i> Feed
-            </a>
-            <a href="#" class="drawer-item">
-                <i class="fas fa-bookmark"></i> Saved
-            </a>
-            <a href="#" class="drawer-item">
-                <i class="fas fa-history"></i> Applications
-            </a>
-            <a href="#" class="drawer-item">
-                <i class="fas fa-briefcase"></i> My Tenders
-            </a>
-            <a href="#" class="drawer-item">
-                <i class="fas fa-cog"></i> Settings
-            </a>
-        </div>
-    </aside>
-
-    <!-- Main Container -->
-    <div class="main-container">
-        <!-- Feed Section -->
+    <div class="main-container" id="main-feed-region" data-has-query="{% if query %}true{% else %}false{% endif %}" data-feed-url="{{ url_for('main.feed') }}">
         <main class="feed-container">
             {% if query %}
-            <!-- Search Results -->
             <div class="search-results-header">
                 <h2>Search results for "{{ query }}"</h2>
                 <a href="{{ url_for('main.feed') }}" class="btn btn-secondary">
@@ -133,7 +95,6 @@
             {% endif %}
 
             {% elif not tenders %}
-            <!-- Empty State -->
             <div class="empty-state">
                 <div class="empty-icon">
                     <i class="fas fa-inbox"></i>
@@ -144,11 +105,9 @@
             </div>
             {% else %}
 
-            <!-- Tender Posts Feed -->
             <div class="tender-feed">
                 {% for tender in tenders %}
                 <article class="tender-card">
-                    <!-- Card Header -->
                     <div class="card-header">
                         <div class="company-info">
                             <div class="company-avatar">
@@ -167,7 +126,6 @@
                         </button>
                     </div>
 
-                    <!-- Card Body -->
                     <div class="card-body">
                         <h2 class="tender-title">{{ tender.title }}</h2>
                         
@@ -175,7 +133,6 @@
                             {{ tender.description[:200] }}{% if tender.description|length > 200 %}...{% endif %}
                         </p>
 
-                        <!-- Tender Details -->
                         <div class="tender-details">
                             <div class="detail-item">
                                 <span class="detail-label">Budget:</span>
@@ -195,7 +152,6 @@
                             </div>
                         </div>
 
-                        <!-- Offers -->
                         <div class="view-offers-link">
                             {% if user_company and user_company.id == tender.company_id %}
                             <a href="{{ url_for('main.tender_offers', tender_id=tender.id) }}" class="btn btn-secondary btn-full">
@@ -205,24 +161,20 @@
                         </div>
                     </div>
 
-                    <!-- Card Footer - Actions -->
                     <div class="card-footer">
                         {% if not (user_company and user_company.id == tender.company_id) %}
                         {% set my_application = my_applications.get(tender.id) %}
                         {% if my_application %}
-                        <!-- Existing Offer Status -->
                         <a href="{{ url_for('main.tender_offer', tender_id=tender.id) }}" class="btn btn-secondary btn-full">
                             <i class="fas fa-eye"></i> View My Offer ({{ my_application.status|capitalize }})
                         </a>
                         {% else %}
-                        <!-- Make an offer -->
                         <a href="{{ url_for('main.tender_offer', tender_id=tender.id) }}" class="btn btn-primary btn-full">
                             <i class="fas fa-paper-plane"></i> Make an Offer
                         </a>
                         {% endif %}
                         {% endif %}
 
-                        <!-- Save Button -->
                         <form method="POST" action="/tender/{{ tender.id }}/save" class="action-form">
                             <button type="submit" class="btn btn-secondary btn-full">
                                 <i class="fas fa-bookmark"></i> Save
@@ -235,60 +187,69 @@
             {% endif %}
         </main>
 
-        <!-- Right Sidebar (Recommendations/Ads) -->
-        <aside class="right-sidebar">
-            <div class="widget">
-                <h3>Trending Categories</h3>
-                <div class="trending-list">
-                    <a href="#" class="trending-item">
-                        <i class="fas fa-code"></i> Web Development
-                    </a>
-                    <a href="#" class="trending-item">
-                        <i class="fas fa-pencil-alt"></i> Copywriting
-                    </a>
-                    <a href="#" class="trending-item">
-                        <i class="fas fa-palette"></i> Design
-                    </a>
-                    <a href="#" class="trending-item">
-                        <i class="fas fa-chart-bar"></i> Marketing
-                    </a>
-                </div>
+        <!-- Menu Navigation Component Section - Stays locked on right side next to feeds on Desktop -->
+        <aside class="right-drawer">
+            <div class="drawer-header">
+                <h3>Navigation</h3>
+                <button class="drawer-close-btn">&times;</button>
+            </div>
+            <div class="drawer-menu">
+                <a href="#" class="drawer-item active">
+                    <i class="fas fa-home"></i> Feed
+                </a>
+                <a href="/saved-tenders" class="drawer-item">
+                    <i class="fas fa-bookmark"></i> Saved
+                </a>
+                <a href="#" class="drawer-item">
+                    <i class="fas fa-history"></i> Applications
+                </a>
+                <a href="#" class="drawer-item">
+                    <i class="fas fa-briefcase"></i> My Tenders
+                </a>
+                <a href="#" class="drawer-item">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
             </div>
         </aside>
     </div>
 
-    <!-- JavaScript Module -->
     <script>
         const burgerMenuBtn = document.querySelector('.burger-menu');
         const closeDrawerBtn = document.querySelector('.drawer-close-btn');
         const rightDrawer = document.querySelector('.right-drawer');
         const drawerOverlay = document.querySelector('.drawer-overlay');
+        const mainFeedRegion = document.getElementById('main-feed-region');
 
         function openDrawer() {
             rightDrawer.classList.add('open');
             drawerOverlay.classList.add('active');
-            document.body.style.overflow = 'hidden'; // Lock main scrolling
+            document.body.style.overflow = 'hidden'; 
         }
 
         function closeDrawer() {
             rightDrawer.classList.remove('open');
             drawerOverlay.classList.remove('active');
-            document.body.style.overflow = ''; // Unlock scrolling
+            document.body.style.overflow = ''; 
         }
 
+        // Event listeners work conditionally based on viewport context states
         burgerMenuBtn.addEventListener('click', openDrawer);
         closeDrawerBtn.addEventListener('click', closeDrawer);
         drawerOverlay.addEventListener('click', closeDrawer);
 
-        {% if query %}
-        // Erasing the search text returns to the default feed, same as clicking Clear
-        const companySearchInput = document.getElementById('company-search-input');
-        companySearchInput.addEventListener('input', () => {
-            if (companySearchInput.value.trim() === '') {
-                window.location.href = "{{ url_for('main.feed') }}";
+        const isSearchQueryActive = mainFeedRegion.getAttribute('data-has-query') === 'true';
+        const fallbackFeedUrl = mainFeedRegion.getAttribute('data-feed-url');
+
+        if (isSearchQueryActive) {
+            const companySearchInput = document.getElementById('company-search-input');
+            if (companySearchInput) {
+                companySearchInput.addEventListener('input', () => {
+                    if (companySearchInput.value.trim() === '') {
+                        window.location.href = fallbackFeedUrl;
+                    }
+                });
             }
-        });
-        {% endif %}
+        }
     </script>
 </body>
 </html>

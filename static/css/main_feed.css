@@ -1,5 +1,5 @@
 /* ====================================
-   MAIN FEED CSS - Modern SaaS Design
+   MAIN FEED CSS - Exact Facebook Style
    ==================================== */
 
 * {
@@ -9,21 +9,21 @@
 }
 
 :root {
-    /* Colors */
-    --primary-color: #0066cc;
-    --primary-hover: #0052a3;
-    --secondary-color: #f0f2f5;
-    --secondary-hover: #e4e6eb;
-    --text-primary: #1c1e21;
-    --text-secondary: #65676b;
-    --border-color: #e5e7eb;
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+    /* Exact Facebook Color Palette */
+    --primary-color: #1877f2;          /* Facebook Blue */
+    --primary-hover: #166fe5;
+    --secondary-color: #e4e6eb;        /* Light Gray Buttons/Inputs */
+    --secondary-hover: #d8dadf;
+    --text-primary: #050505;          /* Crisp Off-Black */
+    --text-secondary: #65676b;        /* Muted Muted Gray */
+    --border-color: #ced0d4;          /* Soft Divider Lines */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+    --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.2);
     --white: #ffffff;
-    --background: #f0f2f5;
+    --background: #f0f2f5;             /* FB App Background */
     
-    /* Spacing */
+    /* Spacing Constants */
     --spacing-xs: 0.5rem;
     --spacing-sm: 0.75rem;
     --spacing-md: 1rem;
@@ -31,11 +31,11 @@
     --spacing-xl: 2rem;
     --spacing-2xl: 3rem;
     
-    /* Border Radius */
-    --radius-sm: 0.375rem;
-    --radius-md: 0.5rem;
-    --radius-lg: 0.75rem;
-    --radius-full: 9999px;
+    /* Border Radius System */
+    --radius-sm: 4px;
+    --radius-md: 8px;                  /* Rounded corners for FB cards */
+    --radius-lg: 8px;
+    --radius-full: 50px;
 }
 
 html, body {
@@ -43,11 +43,11 @@ html, body {
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    font-family: Segoe UI, Helvetica, Arial, sans-serif;
     background-color: var(--background);
     color: var(--text-primary);
-    line-height: 1.5;
+    line-height: 1.34;
+    -webkit-font-smoothing: antialiased;
 }
 
 /* ====================================
@@ -59,9 +59,9 @@ body {
     top: 0;
     left: 0;
     right: 0;
-    height: 60px;
+    height: 56px;                      /* Facebook Nav Bar Height */
     background-color: var(--white);
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
     box-shadow: var(--shadow-sm);
     z-index: 1000;
     display: flex;
@@ -71,32 +71,24 @@ body {
 .navbar-container {
     width: 100%;
     max-width: 100%;
-    padding: 0 var(--spacing-lg);
+    padding: 0 var(--spacing-md);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--spacing-lg);
+    gap: var(--spacing-md);
 }
 
 /* Logo */
 .navbar-logo a {
     display: flex;
     align-items: center;
-    gap: var(--spacing-sm);
-    font-size: 1.25rem;
-    font-weight: 700;
+    gap: var(--spacing-xs);
+    font-size: 1.5rem;
+    font-weight: 800;
     color: var(--primary-color);
     text-decoration: none;
-    transition: color 0.3s ease;
+    letter-spacing: -0.03em;
     white-space: nowrap;
-}
-
-.navbar-logo a:hover {
-    color: var(--primary-hover);
-}
-
-.navbar-logo i {
-    font-size: 1.5rem;
 }
 
 /* Search Bars Layout Group */
@@ -104,7 +96,7 @@ body {
     display: flex;
     gap: var(--spacing-md);
     flex: 1;
-    max-width: 650px;
+    max-width: 600px;
 }
 
 /* Search Bar Component */
@@ -112,14 +104,10 @@ body {
     flex: 1;
     display: flex;
     align-items: center;
-    background-color: var(--secondary-color);
+    background-color: var(--background);
     border-radius: var(--radius-full);
     padding: var(--spacing-xs) var(--spacing-md);
-    transition: background-color 0.3s ease;
-}
-
-.navbar-search:focus-within {
-    background-color: var(--secondary-hover);
+    height: 40px;
 }
 
 .search-input {
@@ -127,9 +115,9 @@ body {
     border: none;
     background: transparent;
     outline: none;
-    font-size: 0.9rem;
+    font-size: 0.9375rem;
     color: var(--text-primary);
-    padding: 0 var(--spacing-sm);
+    padding: 0 var(--spacing-xs);
 }
 
 .search-input::placeholder {
@@ -141,20 +129,15 @@ body {
     border: none;
     color: var(--text-secondary);
     cursor: pointer;
-    font-size: 1rem;
-    transition: color 0.3s ease;
+    font-size: 0.95rem;
     padding: var(--spacing-xs);
-}
-
-.search-btn:hover {
-    color: var(--primary-color);
 }
 
 /* Right Navigation */
 .navbar-right {
     display: flex;
     align-items: center;
-    gap: var(--spacing-lg);
+    gap: var(--spacing-xs);
 }
 
 .nav-item {
@@ -164,181 +147,88 @@ body {
 }
 
 .notification-btn {
-    background: none;
+    background-color: var(--secondary-color);
     border: none;
-    font-size: 1.25rem;
-    color: var(--text-secondary);
+    font-size: 1.1rem;
+    color: var(--text-primary);
     cursor: pointer;
-    transition: color 0.3s ease;
     position: relative;
-    padding: var(--spacing-xs);
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease;
 }
 
 .notification-btn:hover {
-    color: var(--primary-color);
+    background-color: var(--secondary-hover);
 }
 
 .notification-badge {
     position: absolute;
-    top: -5px;
-    right: -5px;
-    background-color: #ff4458;
+    top: -2px;
+    right: -2px;
+    background-color: #e41e3f;         /* Facebook Notification Red */
     color: var(--white);
     border-radius: var(--radius-full);
-    width: 20px;
-    height: 20px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .profile-avatar {
     width: 40px;
     height: 40px;
     border-radius: var(--radius-full);
-    border: 2px solid var(--border-color);
     cursor: pointer;
-    transition: border-color 0.3s ease;
     object-fit: cover;
+    transition: filter 0.15s ease;
 }
 
 .profile-avatar:hover {
-    border-color: var(--primary-color);
+    filter: brightness(0.95);
 }
 
-/* Burger Menu Trigger Button */
+/* Burger Menu Trigger Button (Hidden on Desktop) */
 .burger-menu {
-    display: block;
-    background: none;
-    border: none;
-    font-size: 1.5rem;
-    color: var(--text-primary);
-    cursor: pointer;
-    padding: var(--spacing-xs);
-}
-
-/* ====================================
-   RIGHT DRAWER & OVERLAY SYSTEMS
-   ==================================== */
-
-.right-drawer {
-    position: fixed;
-    top: 0;
-    right: 0;
-    width: 320px;
-    height: 100vh;
-    background-color: var(--white);
-    box-shadow: var(--shadow-lg);
-    z-index: 2000;
-    display: flex;
-    flex-direction: column;
-    /* Hide offscreen to the right side */
-    transform: translateX(100%);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.right-drawer.open {
-    transform: translateX(0);
-}
-
-.drawer-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--spacing-lg);
-    border-bottom: 1px solid var(--border-color);
-}
-
-.drawer-header h3 {
-    font-size: 1.2rem;
-    font-weight: 700;
-}
-
-.drawer-close-btn {
-    background: none;
-    border: none;
-    font-size: 2rem;
-    color: var(--text-secondary);
-    cursor: pointer;
-    line-height: 1;
-}
-
-.drawer-close-btn:hover {
-    color: var(--text-primary);
-}
-
-.drawer-menu {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-lg);
-    overflow-y: auto;
-}
-
-.drawer-item {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-md);
-    padding: var(--spacing-md);
-    border-radius: var(--radius-md);
-    text-decoration: none;
-    color: var(--text-primary);
-    transition: all 0.2s ease;
-    font-weight: 500;
-}
-
-.drawer-item:hover {
+    display: none;
     background-color: var(--secondary-color);
-}
-
-.drawer-item.active {
-    background-color: var(--secondary-color);
-    color: var(--primary-color);
-    border-left: 4px solid var(--primary-color);
-    padding-left: calc(var(--spacing-md) - 4px);
-}
-
-.drawer-item i {
+    border: none;
     font-size: 1.1rem;
-    width: 24px;
+    color: var(--text-primary);
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    align-items: center;
+    justify-content: center;
 }
 
-/* Dark Backdrop Overlay */
-.drawer-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(2px);
-    z-index: 1999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-}
-
-.drawer-overlay.active {
-    opacity: 1;
-    pointer-events: auto;
+.burger-menu:hover {
+    background-color: var(--secondary-hover);
 }
 
 /* ====================================
-   MAIN CONTAINER
+   MAIN CONTAINER (Desktop Double-Column Structure)
    ==================================== */
 
 .main-container {
-    margin-top: 60px;
+    margin-top: 56px;
     display: grid;
-    grid-template-columns: 1fr 320px;
-    gap: var(--spacing-lg);
-    padding: var(--spacing-lg);
-    max-width: 1300px;
+    grid-template-columns: 1fr 280px;  /* Posts Left (flexible), Menu Right (Fixed Width) */
+    gap: var(--spacing-xl);
+    padding: var(--spacing-md);
+    max-width: 980px;                  /* Expanded to hold both feed and permanent sidebar */
     margin-left: auto;
     margin-right: auto;
-    height: calc(100vh - 60px);
+    height: calc(100vh - 56px);
     overflow-y: auto;
 }
 
@@ -349,14 +239,96 @@ body {
 .feed-container {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-lg);
+    gap: var(--spacing-md);
     min-width: 0;
+    max-width: 600px;                  /* Strict constraint on post size width */
+    width: 100%;
+    justify-self: end;                 /* Pulls feed cleanly next to the sidebar */
 }
 
 .tender-feed {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-lg);
+    gap: var(--spacing-md);
+}
+
+/* ====================================
+   RIGHT MENU SIDEBAR (Always Open on Desktop)
+   ==================================== */
+
+.right-drawer {
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+    background-color: transparent;      /* Merges into FB background seamlessly */
+    box-shadow: none;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    transform: none;
+    transition: none;
+    width: 100%;
+}
+
+.drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.drawer-header h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* Hide close button on desktop */
+.drawer-close-btn {
+    display: none;
+}
+
+.drawer-menu {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+
+.drawer-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    transition: background-color 0.1s ease;
+}
+
+.drawer-item:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.drawer-item.active {
+    background-color: transparent;
+    color: var(--primary-color);
+}
+
+.drawer-item i {
+    font-size: 1.25rem;
+    width: 28px;
+    color: var(--text-secondary);
+}
+
+.drawer-item.active i {
+    color: var(--primary-color);
+}
+
+/* Hide backdrop blur layout on desktop views */
+.drawer-overlay {
+    display: none;
 }
 
 /* ====================================
@@ -370,13 +342,13 @@ body {
     background-color: var(--white);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
-    padding: var(--spacing-lg);
+    padding: var(--spacing-md);
 }
 
 .search-results-header h2 {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--text-primary);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-secondary);
 }
 
 .search-form {
@@ -393,13 +365,8 @@ body {
     background-color: var(--white);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.05);
     overflow: hidden;
-    transition: all 0.3s ease;
-}
-
-.tender-card:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
 }
 
 /* Card Header */
@@ -407,36 +374,34 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: var(--spacing-lg);
-    border-bottom: 1px solid var(--border-color);
+    padding: var(--spacing-md) var(--spacing-md) var(--spacing-xs) var(--spacing-md);
 }
 
 .company-info {
     display: flex;
     align-items: center;
-    gap: var(--spacing-md);
+    gap: var(--spacing-sm);
 }
 
 .company-avatar {
-    width: 50px;
-    height: 50px;
-    background: linear-gradient(135deg, var(--primary-color), #0099ff);
-    border-radius: var(--radius-lg);
+    width: 40px;
+    height: 40px;
+    background: #e4e6eb;
+    border-radius: var(--radius-full);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--white);
-    font-size: 1.5rem;
+    color: var(--text-secondary);
+    font-size: 1.15rem;
 }
 
 .company-details {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xs);
 }
 
 .company-name {
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     color: var(--text-primary);
 }
@@ -445,202 +410,101 @@ body {
     display: flex;
     align-items: center;
     gap: var(--spacing-xs);
-    font-size: 0.85rem;
+    font-size: 0.8125rem;
     color: var(--text-secondary);
-}
-
-.tender-date i {
-    font-size: 0.75rem;
 }
 
 .card-menu-btn {
     background: none;
     border: none;
     color: var(--text-secondary);
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     cursor: pointer;
     padding: var(--spacing-xs);
-    border-radius: var(--radius-md);
-    transition: all 0.3s ease;
+    border-radius: var(--radius-full);
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .card-menu-btn:hover {
-    background-color: var(--secondary-color);
-    color: var(--text-primary);
+    background-color: var(--background);
 }
 
 /* Card Body */
 .card-body {
-    padding: var(--spacing-lg);
+    padding: var(--spacing-xs) var(--spacing-md) var(--spacing-md) var(--spacing-md);
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-md);
+    gap: var(--spacing-sm);
 }
 
 .tender-title {
-    font-size: 1.25rem;
-    font-weight: 700;
+    font-size: 1.125rem;
+    font-weight: 600;
     color: var(--text-primary);
-    line-height: 1.3;
+    line-height: 1.3333;
 }
 
 .tender-description {
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+    line-height: 1.4;
 }
 
 .tender-details {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--spacing-md);
-    padding-top: var(--spacing-md);
-    border-top: 1px solid var(--border-color);
+    padding: var(--spacing-sm) 0;
+    border-top: 1px solid var(--secondary-color);
+    border-bottom: 1px solid var(--secondary-color);
+    margin-top: var(--spacing-xs);
 }
 
 .detail-item {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xs);
 }
 
 .detail-label {
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.75rem;
+    font-weight: 700;
     color: var(--text-secondary);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
 .detail-value {
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--text-primary);
 }
 
 .detail-value.budget {
-    color: var(--primary-color);
+    color: #2ebd4f;
 }
 
 .detail-value.deadline {
-    color: #ff9500;
+    color: #f02849;
 }
 
 .view-offers-link {
-    padding-top: var(--spacing-md);
-    border-top: 1px solid var(--border-color);
+    margin-top: var(--spacing-xs);
 }
 
 /* Card Footer */
 .card-footer {
-    padding: var(--spacing-lg);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--spacing-md);
-    background-color: var(--secondary-color);
-    border-top: 1px solid var(--border-color);
+    padding: 4px var(--spacing-md);
+    display: flex;
+    gap: 4px;
+    background-color: var(--white);
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .action-form {
-    width: 100%;
-}
-
-/* ====================================
-   TENDER BID FORM & STATUS
-   ==================================== */
-
-.bid-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-}
-
-.bid-price-input {
-    width: 100%;
-    padding: var(--spacing-sm) var(--spacing-md);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    font-size: 0.95rem;
-    font-family: inherit;
-    outline: none;
-    transition: border-color 0.3s ease;
-}
-
-.bid-price-input:focus {
-    border-color: var(--primary-color);
-}
-
-.bid-form label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    margin-top: var(--spacing-xs);
-}
-
-.offer-document-link {
-    margin-top: var(--spacing-sm);
-}
-
-.bid-status {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-xs);
-    padding: var(--spacing-md);
-    border-radius: var(--radius-md);
-    background-color: var(--secondary-color);
-    text-align: center;
-}
-
-.bid-status-amount {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.bid-status-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.bid-status-pending .bid-status-label,
-.bid-status-badge.bid-status-pending {
-    color: #f59f00;
-}
-
-.bid-status-accepted .bid-status-label,
-.bid-status-badge.bid-status-accepted {
-    color: #2f9e44;
-}
-
-.bid-status-rejected .bid-status-label,
-.bid-status-badge.bid-status-rejected {
-    color: #e03131;
-}
-
-.bid-status-badge {
-    font-weight: 700;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-/* ====================================
-   TENDER APPLICATIONS (BIDS) PAGE
-   ==================================== */
-
-.bids-heading {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin: var(--spacing-sm) 0;
-}
-
-.bids-footer {
-    grid-template-columns: 1fr;
+    flex: 1;
 }
 
 /* ====================================
@@ -651,49 +515,48 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-md) var(--spacing-lg);
+    gap: var(--spacing-xs);
+    padding: 0 var(--spacing-sm);
+    height: 36px;
     border: none;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.875rem;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color 0.15s ease;
     text-decoration: none;
     font-family: inherit;
 }
 
 .btn-primary {
-    background-color: var(--primary-color);
-    color: var(--white);
+    background-color: transparent;
+    color: var(--primary-color);
 }
 
 .btn-primary:hover {
-    background-color: var(--primary-hover);
-    box-shadow: var(--shadow-md);
-}
-
-.btn-primary:active {
-    transform: scale(0.98);
+    background-color: var(--background);
 }
 
 .btn-secondary {
-    background-color: var(--secondary-color);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
+    background-color: transparent;
+    color: var(--text-secondary);
 }
 
 .btn-secondary:hover {
-    background-color: var(--secondary-hover);
-    border-color: var(--text-secondary);
-}
-
-.btn-secondary:active {
-    transform: scale(0.98);
+    background-color: var(--background);
 }
 
 .btn-full {
     width: 100%;
+}
+
+.card-header .btn-primary {
+    background-color: rgba(24, 119, 242, 0.1);
+    color: var(--primary-color);
+    padding: 0 var(--spacing-md);
+}
+.card-header .btn-primary:hover {
+    background-color: rgba(24, 119, 242, 0.2);
 }
 
 /* ====================================
@@ -710,128 +573,104 @@ body {
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     text-align: center;
-    gap: var(--spacing-lg);
-    min-height: 400px;
+    gap: var(--spacing-sm);
+    min-height: 300px;
 }
 
 .empty-icon {
-    font-size: 4rem;
-    color: var(--border-color);
+    font-size: 3rem;
+    color: var(--text-secondary);
 }
 
 .empty-state h2 {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     color: var(--text-primary);
 }
 
 .empty-state p {
-    font-size: 1rem;
+    font-size: 0.9375rem;
     color: var(--text-secondary);
-    max-width: 400px;
+    max-width: 350px;
 }
 
 /* ====================================
-   RIGHT SIDEBAR (WIDGETS)
+   RESPONSIVE MEDIA OVERRIDES (Tablet & Mobile Breakpoints)
    ==================================== */
 
-.right-sidebar {
-    position: sticky;
-    top: 80px; /* Aligns exactly 20px below the 60px fixed header */
-    height: calc(100vh - 100px); /* Constrains sidebar strictly within the view viewport box */
-    background-color: var(--white);
-    border-radius: var(--radius-lg);
-    padding: var(--spacing-lg);
-    box-shadow: var(--shadow-sm);
-    overflow-y: auto; /* Gracefully scroll internally if widgets container expands */
-}
-
-.widget {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
-}
-
-.widget h3 {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.trending-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-}
-
-.trending-item {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-md);
-    border-radius: var(--radius-md);
-    text-decoration: none;
-    color: var(--text-primary);
-    transition: all 0.3s ease;
-    font-size: 0.95rem;
-}
-
-.trending-item:hover {
-    background-color: var(--secondary-color);
-    color: var(--primary-color);
-}
-
-.trending-item i {
-    width: 20px;
-    text-align: center;
-    font-size: 1.1rem;
-}
-
-/* ====================================
-   RESPONSIVE LAYOUT CONSTRAINTS
-   ==================================== */
-
-@media (max-width: 1024px) {
+@media (max-width: 900px) {
     .main-container {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr;    /* Reverts back to single column */
+        max-width: 600px;
     }
-    .right-sidebar {
-        display: none;
+
+    .feed-container {
+        justify-self: center;
     }
-    .navbar-search-group {
-        max-width: 450px;
-        gap: var(--spacing-sm);
+
+    .burger-menu {
+        display: flex;                  /* Shows menu toggle trigger button */
+    }
+
+    .drawer-overlay {
+        display: block;                /* Activates backdrop support layers */
+    }
+
+    /* Transform menu widget instantly back to a slide-out drawer style */
+    .right-drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 280px;
+        height: 100vh;
+        background-color: var(--white);
+        box-shadow: var(--shadow-lg);
+        z-index: 2000;
+        transform: translateX(100%);
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .right-drawer.open {
+        transform: translateX(0);
+    }
+
+    .drawer-header {
+        padding: var(--spacing-md);
+        border-bottom: 1px solid var(--secondary-color);
+    }
+
+    .drawer-close-btn {
+        display: block;
+    }
+
+    .drawer-menu {
+        padding: var(--spacing-xs);
+    }
+
+    .drawer-item {
+        padding: var(--spacing-sm) var(--spacing-md);
+    }
+    
+    .drawer-item.active {
+        background-color: rgba(24, 119, 242, 0.1);
     }
 }
 
 @media (max-width: 768px) {
     .navbar-container {
-        padding: 0 var(--spacing-md);
+        padding: 0 var(--spacing-sm);
     }
     
     .navbar-search-group {
-        gap: 4px;
-    }
-    
-    .navbar-search {
-        padding: var(--spacing-xs) var(--spacing-sm);
-    }
-    
-    .search-input {
-        font-size: 0.8rem;
-    }
-
-    .right-drawer {
-        width: 280px;
-    }
-
-    .card-footer, .tender-details {
-        grid-template-columns: 1fr;
+        max-width: 220px;
     }
 }
 
 @media (max-width: 480px) {
     .navbar-search-group {
-        display: none; /* Safely collapses search arrays inside deep micro-mobile layers */
+        display: none;
+    }
+    .tender-details {
+        grid-template-columns: 1fr;
     }
 }
 

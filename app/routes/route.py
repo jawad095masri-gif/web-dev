@@ -14,11 +14,8 @@ from app.tenderapplication import TenderApplication
 from app.saved_tender import SavedTender
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-# Verification document target directory
 UPLOAD_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "verification_docs"))
-# Company profile logo target directory
 PROFILE_UPLOAD_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "profile_pics"))
-# Tender offer documentation target directory
 OFFER_DOCS_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "offer_docs"))
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
@@ -152,6 +149,7 @@ def feed():
 
     if request.method == "POST":
         user_company = Companyprofile.query.filter_by(user_id=user_id).first() if user_id else None
+        
         if user_company:
             title = request.form.get("title", "").strip()
             description = request.form.get("description", "").strip()
@@ -164,9 +162,13 @@ def feed():
                 company_id=user_company.id,
                 budget=float(budget) if budget else None,
                 deadline=datetime.strptime(deadline, "%Y-%m-%d") if deadline else None,
+                status="open"
             )
             db.session.add(new_tender)
             db.session.commit()
+            print(f"--- SUCCESS: Tender '{title}' created successfully! ---")
+        else:
+            print(f"--- WARNING: Tender creation failed. User ID {user_id} does not have a Company profile. ---")
 
         return redirect(url_for("main.feed"))
 
@@ -188,6 +190,7 @@ def feed():
     tenders = []
     my_applications = {}
     user_company = Companyprofile.query.filter_by(user_id=user_id).first() if user_id else None
+    
     if not query:
         tenders = Tender.query.filter_by(status="open").order_by(Tender.created_at.desc()).all()
 
@@ -258,8 +261,11 @@ def save_tender(tender_id):
     if not existing:
         db.session.add(SavedTender(user_id=user_id, tender_id=tender_id))
         db.session.commit()
+    else:
+        db.session.delete(existing)
+        db.session.commit()
 
-    return redirect(url_for("main.feed"))
+    return redirect(request.referrer or url_for("main.feed"))
 
 
 @main_bp.route("/tender/<int:tender_id>/offers")
@@ -357,7 +363,6 @@ def profile():
             user_company.website = request.form.get("website")
             user_company.github = request.form.get("github")
 
-            # --- PROFILE IMAGE STORAGE ENGINE ---
             if 'profile_image' in request.files:
                 file = request.files['profile_image']
                 if file and file.filename != '' and allowed_image(file.filename):
@@ -448,6 +453,8 @@ def verification_portal():
             return redirect(url_for("main.profile"))
 
     return render_template("verification_apply.html")
+
+
 @main_bp.route('/search/users', methods=['GET'])
 def search_users():
     query = request.args.get('q', '').strip()
@@ -459,22 +466,32 @@ def search_users():
 
 @main_bp.route('/user/click/<int:user_id>', methods=['GET'])
 def record_profile_click(user_id):
-     
     session['last_clicked_user_id'] = user_id
     
-   
     user = User.query.get(user_id)
     if user is None:
-      pass
+        pass
         
-   
     company = Companyprofile.query.filter_by(user_id=user.id).first()
     freelancer = free_lanceprofile.query.filter_by(user_id=user.id).first()
-    
-    # 4. Render profile with conditional profile data structures
+     
     return render_template(
         'view_profile.html', 
         user=user, 
         company=company, 
         freelancer=freelancer
     )
+
+
+@main_bp.route('/saved-tenders')
+def saved_tenders():
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("auth.signandlog"))
+    
+    user_saved = SavedTender.query.filter_by(user_id=user_id).order_by(SavedTender.created_at.desc()).all()
+    
+    for saved in user_saved:
+        saved.tender = Tender.query.get(saved.tender_id)
+        
+    return render_template('saved_tender.html', saved_tenders=user_saved)
