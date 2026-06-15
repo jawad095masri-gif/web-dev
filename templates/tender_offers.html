@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bids for {{ tender.title }} - FreelanceHub</title>
+    <title>Offers for {{ tender.title }} - FreelanceHub</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main_feed.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -17,15 +17,9 @@
                 </a>
             </div>
             <div class="navbar-right">
-                {% if is_owner %}
                 <a href="{{ url_for('main.profile') }}" class="btn btn-secondary">
                     <i class="fas fa-arrow-left"></i> Back to My Tenders
                 </a>
-                {% else %}
-                <a href="{{ url_for('main.feed') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left"></i> Back to Feed
-                </a>
-                {% endif %}
             </div>
         </div>
     </nav>
@@ -58,30 +52,30 @@
                 </div>
             </article>
 
-            <h3 class="bids-heading">Bids Received ({{ bids|length }})</h3>
+            <h3 class="bids-heading">Offers Received ({{ offers|length }})</h3>
 
-            {% if not bids %}
+            {% if not offers %}
             <div class="empty-state">
                 <div class="empty-icon"><i class="fas fa-inbox"></i></div>
-                <h2>No bids yet</h2>
-                <p>Companies who apply to this tender will appear here with their proposed price.</p>
+                <h2>No offers yet</h2>
+                <p>Applicants who apply to this tender will appear here with their proposed price and documentation.</p>
             </div>
             {% else %}
             <div class="tender-feed">
-                {% for bid in bids %}
-                {% set application = bid.application %}
+                {% for offer in offers %}
+                {% set application = offer.application %}
                 <article class="tender-card">
                     <div class="card-header">
                         <div class="company-info">
                             <div class="company-avatar"><i class="fas fa-building"></i></div>
                             <div class="company-details">
                                 <h3 class="company-name">
-                                    {% if bid.company %}
-                                        {{ bid.company.company_name or bid.applicant.username }}
-                                    {% elif bid.freelancer %}
-                                        {{ bid.freelancer.name or bid.applicant.username }}
+                                    {% if offer.company %}
+                                        {{ offer.company.company_name or offer.applicant.username }}
+                                    {% elif offer.freelancer %}
+                                        {{ offer.freelancer.name or offer.applicant.username }}
                                     {% else %}
-                                        {{ bid.applicant.username }}
+                                        {{ offer.applicant.username }}
                                     {% endif %}
                                 </h3>
                                 <span class="tender-date">
@@ -111,22 +105,33 @@
                                     {% endif %}
                                 </span>
                             </div>
-                            {% if bid.company %}
+                            {% if offer.company %}
                             <div class="detail-item">
                                 <span class="detail-label">Company</span>
-                                <a href="{{ url_for('main.company_profile', company_id=bid.company.id) }}" class="detail-value">
+                                <a href="{{ url_for('main.company_profile', company_id=offer.company.id) }}" class="detail-value">
                                     View Profile <i class="fas fa-external-link-alt"></i>
                                 </a>
                             </div>
                             {% endif %}
                         </div>
+
+                        <!-- Submitted Documentation -->
+                        <div class="offer-document-link">
+                            {% if application.document_path %}
+                            <a href="{{ url_for('static', filename=application.document_path) }}" target="_blank" class="btn btn-secondary btn-full">
+                                <i class="fas fa-file-alt"></i> View Documentation
+                            </a>
+                            {% else %}
+                            <span class="detail-value">No documentation submitted</span>
+                            {% endif %}
+                        </div>
                     </div>
 
-                    {% if is_owner and application.status == 'pending' %}
+                    {% if application.status == 'pending' %}
                     <div class="card-footer bids-footer">
                         <form method="POST" action="{{ url_for('main.accept_application', tender_id=tender.id, application_id=application.id) }}" class="action-form">
                             <button type="submit" class="btn btn-primary btn-full">
-                                <i class="fas fa-check"></i> Accept Bid
+                                <i class="fas fa-check"></i> Accept Offer
                             </button>
                         </form>
                     </div>

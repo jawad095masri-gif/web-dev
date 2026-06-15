@@ -18,6 +18,8 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 UPLOAD_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "verification_docs"))
 # Company profile logo target directory
 PROFILE_UPLOAD_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "profile_pics"))
+# Tender offer documentation target directory
+OFFER_DOCS_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "offer_docs"))
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
 ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
@@ -185,6 +187,7 @@ def feed():
 
     tenders = []
     my_applications = {}
+    user_company = Companyprofile.query.filter_by(user_id=user_id).first() if user_id else None
     if not query:
         tenders = Tender.query.filter_by(status="open").order_by(Tender.created_at.desc()).all()
 
@@ -198,35 +201,49 @@ def feed():
         companies=companies,
         tenders=tenders,
         my_applications=my_applications,
+        user_company=user_company,
     )
 
 
-@main_bp.route("/tender/<int:tender_id>/apply", methods=["POST"])
-def apply_tender(tender_id):
+@main_bp.route("/tender/<int:tender_id>/offer", methods=["GET", "POST"])
+def tender_offer(tender_id):
     user_id = session.get("user_id")
     if not user_id:
         return redirect(url_for("auth.signandlog"))
 
-    Tender.query.get_or_404(tender_id)
+    tender = Tender.query.get_or_404(tender_id)
+    application = TenderApplication.query.filter_by(user_id=user_id, tender_id=tender_id).first()
 
-    proposed_price = request.form.get("proposed_price")
-    message = request.form.get("message", "").strip()
+    if request.method == "POST":
+        if not application:
+            application = TenderApplication(user_id=user_id, tender_id=tender_id, status="pending")
+            db.session.add(application)
 
-    existing = TenderApplication.query.filter_by(user_id=user_id, tender_id=tender_id).first()
-    if not existing:
-        db.session.add(TenderApplication(
-            user_id=user_id,
-            tender_id=tender_id,
-            proposed_price=float(proposed_price) if proposed_price else None,
-            message=message or None,
-        ))
-        db.session.commit()
-    elif existing.status == "pending":
-        existing.proposed_price = float(proposed_price) if proposed_price else existing.proposed_price
-        existing.message = message or existing.message
-        db.session.commit()
+        if application.status == "pending":
+            proposed_price = request.form.get("proposed_price")
+            message = request.form.get("message", "").strip()
 
-    return redirect(url_for("main.feed"))
+            application.proposed_price = float(proposed_price) if proposed_price else None
+            application.message = message or None
+
+            if 'document' in request.files:
+                file = request.files['document']
+                if file and file.filename != '' and allowed_file(file.filename):
+                    filename = secure_filename(file.filename)
+                    unique_filename = f"offer_{tender_id}_{user_id}_{filename}"
+
+                    os.makedirs(OFFER_DOCS_FOLDER, exist_ok=True)
+
+                    file_path = os.path.join(OFFER_DOCS_FOLDER, unique_filename)
+                    file.save(file_path)
+
+                    application.document_path = f"uploads/offer_docs/{unique_filename}"
+
+            db.session.commit()
+
+        return redirect(url_for("main.tender_offer", tender_id=tender_id))
+
+    return render_template("tender_offer.html", tender=tender, application=application)
 
 
 @main_bp.route("/tender/<int:tender_id>/save", methods=["POST"])
@@ -245,8 +262,8 @@ def save_tender(tender_id):
     return redirect(url_for("main.feed"))
 
 
-@main_bp.route("/tender/<int:tender_id>/applications")
-def tender_applications(tender_id):
+@main_bp.route("/tender/<int:tender_id>/offers")
+def tender_offers(tender_id):
     user_id = session.get("user_id")
     if not user_id:
         return redirect(url_for("auth.signandlog"))
@@ -254,7 +271,8 @@ def tender_applications(tender_id):
     tender = Tender.query.get_or_404(tender_id)
 
     user_company = Companyprofile.query.filter_by(user_id=user_id).first()
-    is_owner = bool(user_company and user_company.id == tender.company_id)
+    if not user_company or user_company.id != tender.company_id:
+        return "Not authorized to view offers for this tender", 403
 
     applications = (
         TenderApplication.query
@@ -263,19 +281,19 @@ def tender_applications(tender_id):
         .all()
     )
 
-    bids = []
+    offers = []
     for application in applications:
         applicant = User.query.get(application.user_id)
         applicant_company = Companyprofile.query.filter_by(user_id=application.user_id).first()
         applicant_freelancer = free_lanceprofile.query.filter_by(user_id=application.user_id).first()
-        bids.append({
+        offers.append({
             "application": application,
             "applicant": applicant,
             "company": applicant_company,
             "freelancer": applicant_freelancer,
         })
 
-    return render_template("tender_applications.html", tender=tender, bids=bids, is_owner=is_owner)
+    return render_template("tender_offers.html", tender=tender, offers=offers)
 
 
 @main_bp.route("/tender/<int:tender_id>/application/<int:application_id>/accept", methods=["POST"])
@@ -302,7 +320,7 @@ def accept_application(tender_id, application_id):
 
     db.session.commit()
 
-    return redirect(url_for("main.tender_applications", tender_id=tender_id))
+    return redirect(url_for("main.tender_offers", tender_id=tender_id))
 
 
 @main_bp.route("/company/<int:company_id>")

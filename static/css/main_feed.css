@@ -570,6 +570,17 @@ body {
     border-color: var(--primary-color);
 }
 
+.bid-form label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-top: var(--spacing-xs);
+}
+
+.offer-document-link {
+    margin-top: var(--spacing-sm);
+}
+
 .bid-status {
     display: flex;
     flex-direction: column;

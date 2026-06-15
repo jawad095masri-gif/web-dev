@@ -414,8 +414,8 @@
                                 </div>
                             </div>
                             <div class="card-footer bids-footer">
-                                <a href="{{ url_for('main.tender_applications', tender_id=tender.id) }}" class="btn btn-primary btn-full">
-                                    <i class="fas fa-gavel"></i> View Bids ({{ tender.applications|length }})
+                                <a href="{{ url_for('main.tender_offers', tender_id=tender.id) }}" class="btn btn-primary btn-full">
+                                    <i class="fas fa-gavel"></i> View Offers ({{ tender.applications|length }})
                                 </a>
                             </div>
                         </article>

@@ -195,37 +195,31 @@
                             </div>
                         </div>
 
-                        <!-- View Offers from other companies -->
+                        <!-- Offers -->
                         <div class="view-offers-link">
-                            <a href="{{ url_for('main.tender_applications', tender_id=tender.id) }}" class="btn btn-secondary btn-full">
+                            {% if user_company and user_company.id == tender.company_id %}
+                            <a href="{{ url_for('main.tender_offers', tender_id=tender.id) }}" class="btn btn-secondary btn-full">
                                 <i class="fas fa-tags"></i> View Offers ({{ tender.applications|length }})
                             </a>
+                            {% endif %}
                         </div>
                     </div>
 
                     <!-- Card Footer - Actions -->
                     <div class="card-footer">
+                        {% if not (user_company and user_company.id == tender.company_id) %}
                         {% set my_application = my_applications.get(tender.id) %}
                         {% if my_application %}
-                        <!-- Existing Bid Status -->
-                        <div class="bid-status bid-status-{{ my_application.status }}">
-                            <span class="bid-status-amount">
-                                {% if my_application.proposed_price %}
-                                    Your bid: ${{ "{:,.2f}".format(my_application.proposed_price) }}
-                                {% else %}
-                                    Bid submitted
-                                {% endif %}
-                            </span>
-                            <span class="bid-status-label">{{ my_application.status|capitalize }}</span>
-                        </div>
+                        <!-- Existing Offer Status -->
+                        <a href="{{ url_for('main.tender_offer', tender_id=tender.id) }}" class="btn btn-secondary btn-full">
+                            <i class="fas fa-eye"></i> View My Offer ({{ my_application.status|capitalize }})
+                        </a>
                         {% else %}
-                        <!-- Apply with a price -->
-                        <form method="POST" action="/tender/{{ tender.id }}/apply" class="action-form bid-form">
-                            <input type="number" name="proposed_price" class="bid-price-input" placeholder="Your price ($)" min="0" step="0.01" required>
-                            <button type="submit" class="btn btn-primary btn-full">
-                                <i class="fas fa-paper-plane"></i> Send Bid
-                            </button>
-                        </form>
+                        <!-- Make an offer -->
+                        <a href="{{ url_for('main.tender_offer', tender_id=tender.id) }}" class="btn btn-primary btn-full">
+                            <i class="fas fa-paper-plane"></i> Make an Offer
+                        </a>
+                        {% endif %}
                         {% endif %}
 
                         <!-- Save Button -->

@@ -11,6 +11,7 @@ class TenderApplication(db.Model):
 
     message = db.Column(db.Text, nullable=True)
     proposed_price = db.Column(db.Float, nullable=True)
+    document_path = db.Column(db.String(255), nullable=True)
 
     status = db.Column(
         db.String(20),
