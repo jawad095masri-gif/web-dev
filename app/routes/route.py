@@ -170,7 +170,7 @@ def feed():
         else:
             print(f"--- WARNING: Tender creation failed. User ID {user_id} does not have a Company profile. ---")
 
-        return redirect(url_for("main.feed"))
+        return redirect(url_for("main.profile"))
 
     query = request.args.get("q", "").strip()
     companies = []
