@@ -184,10 +184,21 @@ def feed():
         )
 
     tenders = []
+    my_applications = {}
     if not query:
         tenders = Tender.query.filter_by(status="open").order_by(Tender.created_at.desc()).all()
 
-    return render_template("feed.html", query=query, companies=companies, tenders=tenders)
+        if user_id:
+            applications = TenderApplication.query.filter_by(user_id=user_id).all()
+            my_applications = {app.tender_id: app for app in applications}
+
+    return render_template(
+        "feed.html",
+        query=query,
+        companies=companies,
+        tenders=tenders,
+        my_applications=my_applications,
+    )
 
 
 @main_bp.route("/tender/<int:tender_id>/apply", methods=["POST"])
@@ -198,9 +209,21 @@ def apply_tender(tender_id):
 
     Tender.query.get_or_404(tender_id)
 
+    proposed_price = request.form.get("proposed_price")
+    message = request.form.get("message", "").strip()
+
     existing = TenderApplication.query.filter_by(user_id=user_id, tender_id=tender_id).first()
     if not existing:
-        db.session.add(TenderApplication(user_id=user_id, tender_id=tender_id))
+        db.session.add(TenderApplication(
+            user_id=user_id,
+            tender_id=tender_id,
+            proposed_price=float(proposed_price) if proposed_price else None,
+            message=message or None,
+        ))
+        db.session.commit()
+    elif existing.status == "pending":
+        existing.proposed_price = float(proposed_price) if proposed_price else existing.proposed_price
+        existing.message = message or existing.message
         db.session.commit()
 
     return redirect(url_for("main.feed"))
@@ -220,6 +243,66 @@ def save_tender(tender_id):
         db.session.commit()
 
     return redirect(url_for("main.feed"))
+
+
+@main_bp.route("/tender/<int:tender_id>/applications")
+def tender_applications(tender_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("auth.signandlog"))
+
+    tender = Tender.query.get_or_404(tender_id)
+
+    user_company = Companyprofile.query.filter_by(user_id=user_id).first()
+    is_owner = bool(user_company and user_company.id == tender.company_id)
+
+    applications = (
+        TenderApplication.query
+        .filter_by(tender_id=tender_id)
+        .order_by(TenderApplication.created_at.desc())
+        .all()
+    )
+
+    bids = []
+    for application in applications:
+        applicant = User.query.get(application.user_id)
+        applicant_company = Companyprofile.query.filter_by(user_id=application.user_id).first()
+        applicant_freelancer = free_lanceprofile.query.filter_by(user_id=application.user_id).first()
+        bids.append({
+            "application": application,
+            "applicant": applicant,
+            "company": applicant_company,
+            "freelancer": applicant_freelancer,
+        })
+
+    return render_template("tender_applications.html", tender=tender, bids=bids, is_owner=is_owner)
+
+
+@main_bp.route("/tender/<int:tender_id>/application/<int:application_id>/accept", methods=["POST"])
+def accept_application(tender_id, application_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("auth.signandlog"))
+
+    tender = Tender.query.get_or_404(tender_id)
+
+    user_company = Companyprofile.query.filter_by(user_id=user_id).first()
+    if not user_company or user_company.id != tender.company_id:
+        return "Not authorized to manage bids for this tender", 403
+
+    application = TenderApplication.query.filter_by(id=application_id, tender_id=tender_id).first_or_404()
+
+    application.status = "accepted"
+    tender.status = "in_progress"
+
+    TenderApplication.query.filter(
+        TenderApplication.tender_id == tender_id,
+        TenderApplication.id != application_id,
+    ).update({"status": "rejected"})
+
+    db.session.commit()
+
+    return redirect(url_for("main.tender_applications", tender_id=tender_id))
 
 
 @main_bp.route("/company/<int:company_id>")

@@ -398,7 +398,7 @@
                                         </span>
                                     </div>
                                 </div>
-                                <div class="card-badge active-status">Active</div>
+                                <div class="card-badge active-status">{{ tender.status|capitalize }}</div>
                             </div>
                             <div class="card-body">
                                 <p class="tender-description">{{ tender.description[:180] }}...</p>
@@ -412,6 +412,11 @@
                                         <span class="detail-value deadline">{{ tender.deadline.strftime('%b %d, %Y') if tender.deadline else 'Open' }}</span>
                                     </div>
                                 </div>
+                            </div>
+                            <div class="card-footer bids-footer">
+                                <a href="{{ url_for('main.tender_applications', tender_id=tender.id) }}" class="btn btn-primary btn-full">
+                                    <i class="fas fa-gavel"></i> View Bids ({{ tender.applications|length }})
+                                </a>
                             </div>
                         </article>
                         {% endfor %}

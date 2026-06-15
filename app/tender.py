@@ -20,3 +20,4 @@ class Tender(db.Model):
     backref="tenders"
 )
     company = db.relationship("Companyprofile", backref="tenders_posted")
+    applications = db.relationship("TenderApplication", backref="tender", lazy=True)
