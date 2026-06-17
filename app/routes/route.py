@@ -1,7 +1,7 @@
 import json
 import os
 from datetime import datetime
-from flask import Blueprint, redirect, render_template, request, session, url_for
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from werkzeug.utils import secure_filename
 from app.extensions import db
 from app.models.service import Service
@@ -150,8 +150,8 @@ def feed():
 
     if request.method == "POST":
         user_company = Companyprofile.query.filter_by(user_id=user_id).first() if user_id else None
-        
-        if user_company:
+
+        if user_company and user_company.verified:
             title = request.form.get("title", "").strip()
             description = request.form.get("description", "").strip()
             budget = request.form.get("budget")
@@ -168,6 +168,9 @@ def feed():
             db.session.add(new_tender)
             db.session.commit()
             print(f"--- SUCCESS: Tender '{title}' created successfully! ---")
+        elif user_company and not user_company.verified:
+            flash("Your company must be verified before posting tenders.", "error")
+            print(f"--- WARNING: Tender creation failed. Company {user_company.id} is not verified. ---")
         else:
             print(f"--- WARNING: Tender creation failed. User ID {user_id} does not have a Company profile. ---")
 
@@ -213,12 +216,19 @@ def feed():
 def tender_offer(tender_id):
     user_id = session.get("user_id")
     if not user_id:
-        return redirect(url_for("auth.signandlog"))
+        return redirect(url_for("auth.register"))
 
     tender = Tender.query.get_or_404(tender_id)
     application = TenderApplication.query.filter_by(user_id=user_id, tender_id=tender_id).first()
 
+    user_company = Companyprofile.query.filter_by(user_id=user_id).first()
+    verification_required = bool(user_company) and not user_company.verified
+
     if request.method == "POST":
+        if verification_required:
+            flash("Your company must be verified before making offers on tenders.", "error")
+            return redirect(url_for("main.tender_offer", tender_id=tender_id))
+
         if not application:
             application = TenderApplication(user_id=user_id, tender_id=tender_id, status="pending")
             db.session.add(application)
@@ -247,14 +257,19 @@ def tender_offer(tender_id):
 
         return redirect(url_for("main.tender_offer", tender_id=tender_id))
 
-    return render_template("tender_offer.html", tender=tender, application=application)
+    return render_template(
+        "tender_offer.html",
+        tender=tender,
+        application=application,
+        verification_required=verification_required,
+    )
 
 
 @main_bp.route("/tender/<int:tender_id>/save", methods=["POST"])
 def save_tender(tender_id):
     user_id = session.get("user_id")
     if not user_id:
-        return redirect(url_for("auth.signandlog"))
+        return redirect(url_for("auth.register"))
 
     Tender.query.get_or_404(tender_id)
 
@@ -273,7 +288,7 @@ def save_tender(tender_id):
 def tender_offers(tender_id):
     user_id = session.get("user_id")
     if not user_id:
-        return redirect(url_for("auth.signandlog"))
+        return redirect(url_for("auth.register"))
 
     tender = Tender.query.get_or_404(tender_id)
 
@@ -307,7 +322,7 @@ def tender_offers(tender_id):
 def accept_application(tender_id, application_id):
     user_id = session.get("user_id")
     if not user_id:
-        return redirect(url_for("auth.signandlog"))
+        return redirect(url_for("auth.register"))
 
     tender = Tender.query.get_or_404(tender_id)
 
@@ -355,9 +370,26 @@ def company_profile(company_id):
     avg_rating = round(sum(r.rating for r in raw_reviews) / review_count, 1) if review_count else None
 
     user_id = session.get("user_id")
-    reviewer_company = Companyprofile.query.filter_by(user_id=user_id).first() if user_id else None
-    can_review = bool(reviewer_company) and user_id != company.user_id
+    user_company = Companyprofile.query.filter_by(user_id=user_id).first() if user_id else None
+    can_review = bool(user_company) and user_id != company.user_id
     my_review = Review.query.filter_by(reviewer_id=user_id, reviewee_id=company.user_id).first() if user_id else None
+
+    tenders = (
+        Tender.query
+        .filter_by(company_id=company.id)
+        .order_by(Tender.created_at.desc())
+        .all()
+    )
+
+    my_applications = {}
+    if user_id and tenders:
+        applications = (
+            TenderApplication.query
+            .filter(TenderApplication.user_id == user_id)
+            .filter(TenderApplication.tender_id.in_([t.id for t in tenders]))
+            .all()
+        )
+        my_applications = {app.tender_id: app for app in applications}
 
     return render_template(
         "view_company.html",
@@ -369,6 +401,9 @@ def company_profile(company_id):
         avg_rating=avg_rating,
         can_review=can_review,
         my_review=my_review,
+        tenders=tenders,
+        user_company=user_company,
+        my_applications=my_applications,
     )
 
 
@@ -376,7 +411,7 @@ def company_profile(company_id):
 def review_company(company_id):
     user_id = session.get("user_id")
     if not user_id:
-        return redirect(url_for("auth.signandlog"))
+        return redirect(url_for("auth.register"))
 
     company = Companyprofile.query.get_or_404(company_id)
 
@@ -518,16 +553,22 @@ def verification_portal():
             file_path = os.path.join(UPLOAD_FOLDER, unique_filename)
             file.save(file_path)
 
-            new_request = VerificationRequest(
-                company_id=company.id,
-                document_photo=f"uploads/verification_docs/{unique_filename}",  
-                message=message_text,
-                status="pending" 
-            )
+            verification_request = VerificationRequest.query.filter_by(company_id=company.id).first()
+            if verification_request:
+                verification_request.document_photo = f"uploads/verification_docs/{unique_filename}"
+                verification_request.message = message_text
+                verification_request.status = "pending"
+            else:
+                verification_request = VerificationRequest(
+                    company_id=company.id,
+                    document_photo=f"uploads/verification_docs/{unique_filename}",
+                    message=message_text,
+                    status="pending"
+                )
+                db.session.add(verification_request)
 
-            db.session.add(new_request)
             db.session.commit()
- 
+
             return redirect(url_for("main.profile"))
 
     return render_template("verification_apply.html")
@@ -565,7 +606,7 @@ def record_profile_click(user_id):
 def saved_tenders():
     user_id = session.get("user_id")
     if not user_id:
-        return redirect(url_for("auth.signandlog"))
+        return redirect(url_for("auth.register"))
     
     user_saved = SavedTender.query.filter_by(user_id=user_id).order_by(SavedTender.created_at.desc()).all()
     

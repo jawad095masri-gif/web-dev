@@ -266,6 +266,46 @@
             font-size: 0.9rem;
             color: #050505;
         }
+
+        .flash-messages-container {
+            margin-bottom: 20px;
+        }
+        .flash-message {
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        .flash-message.flash-error {
+            background-color: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+        }
+
+        .locked-post-creator {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .locked-post-creator i.fa-lock {
+            font-size: 1.5rem;
+            color: #f59f00;
+        }
+        .locked-post-creator h4 {
+            margin: 0 0 4px 0;
+            font-size: 0.95rem;
+            color: #050505;
+        }
+        .locked-post-creator p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #65676b;
+        }
+        .locked-post-creator a {
+            color: #1877f2;
+            font-weight: 600;
+            text-decoration: none;
+        }
     </style>
 </head>
 <body>
@@ -285,7 +325,17 @@
     </nav>
 
     <div class="profile-layout-container" style="display: block;">
-        
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages-container">
+                {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
         {% if not company.verified %}
         <div class="verification-banner">
             <div class="verification-banner-content">
@@ -404,6 +454,7 @@
             <main class="profile-main-content" style="flex: 2;">
                 
                 <!-- --- FACEBOOK PARADIGM TENDER POST CREATION CARD --- -->
+                {% if company and company.verified %}
                 <div class="fb-post-creator">
                     <form method="POST" action="{{ url_for('main.feed') }}" id="fb-tender-form">
                         <div class="fb-creator-header">
@@ -413,11 +464,11 @@
                                 <span><i class="fas fa-globe-americas"></i> Public Marketplace Post</span>
                             </div>
                         </div>
-                        
+
                         <div class="fb-creator-body">
                             <input type="text" name="title" class="fb-input-title" placeholder="Tender Project Title..." required>
                             <textarea name="description" class="fb-input-desc" placeholder="What services or milestones do you require from freelancers?" required></textarea>
-                            
+
                             <div class="fb-meta-fields">
                                 <div class="fb-meta-item">
                                     <i class="fas fa-dollar-sign"></i>
@@ -443,6 +494,15 @@
                         </div>
                     </form>
                 </div>
+                {% else %}
+                <div class="fb-post-creator locked-post-creator">
+                    <i class="fas fa-lock"></i>
+                    <div>
+                        <h4>Verification Required to Post Tenders</h4>
+                        <p>Your company must be verified before you can create tender requests. <a href="{{ url_for('main.verification_portal') }}">Complete verification</a> to unlock this feature.</p>
+                    </div>
+                </div>
+                {% endif %}
 
                 <div class="tenders-ledger-header">
                     <h2>Our Dashboard Feed Overview</h2>

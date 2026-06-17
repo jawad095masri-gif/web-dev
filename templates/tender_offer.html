@@ -292,6 +292,50 @@
             color: var(--text-muted);
         }
 
+        .flash-messages-container {
+            margin-bottom: 1.5rem;
+        }
+        .flash-message {
+            padding: 0.75rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+        .flash-message.flash-error {
+            background-color: var(--bg-rejected);
+            color: var(--color-rejected);
+            border: 1px solid #fca5a5;
+        }
+
+        .locked-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            background-color: var(--bg-pending);
+            border-left: 4px solid var(--color-pending);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+        .locked-notice i {
+            font-size: 1.2rem;
+            color: var(--color-pending);
+            margin-top: 0.1rem;
+        }
+        .locked-notice h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+        .locked-notice p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+        .locked-notice a {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
         /* Responsive Viewports Optimization */
         @media (min-width: 768px) {
             .page-container {
@@ -325,8 +369,20 @@
         </div>
     </nav>
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="page-container" style="grid-template-columns: 1fr; margin-bottom: 0;">
+            <div class="flash-messages-container">
+                {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    {% endwith %}
+
     <div class="page-container">
-        
+
         <main class="offer-panel">
             <div class="panel-header">
                 <h3 class="panel-title">Tender Details</h3>
@@ -405,6 +461,15 @@
 
                 <div class="immutable-notice">
                     <i class="fas fa-info-circle"></i> This proposal has been processed ({{ application.status }}) and can no longer be modified.
+                </div>
+
+                {% elif verification_required %}
+                <div class="locked-notice">
+                    <i class="fas fa-lock"></i>
+                    <div>
+                        <h4>Verification Required to Make Offers</h4>
+                        <p>Your company must be verified before you can bid on tenders. <a href="{{ url_for('main.verification_portal') }}">Complete verification</a> to unlock this feature.</p>
+                    </div>
                 </div>
 
                 {% else %}
