@@ -207,6 +207,65 @@
         .fb-submit-post-btn:hover {
             background-color: #166fe5;
         }
+
+        .rating-summary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .rating-score {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .rating-stars i {
+            color: var(--border-color);
+            font-size: 0.85rem;
+        }
+        .rating-stars i.filled {
+            color: #f5b400;
+        }
+        .reviews-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md, 16px);
+        }
+        .review-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            padding: 16px;
+        }
+        .review-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .review-author-info {
+            flex: 1;
+        }
+        .review-author-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .review-stars i {
+            font-size: 0.8rem;
+            color: var(--border-color);
+        }
+        .review-stars i.filled {
+            color: #f5b400;
+        }
+        .review-date {
+            font-size: 0.8rem;
+            color: #65676b;
+        }
+        .review-comment {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #050505;
+        }
     </style>
 </head>
 <body>
@@ -257,6 +316,18 @@
                             {% endif %}
                         </div>
                         <p class="profile-subtext">Premium Marketplace Member</p>
+
+                        {% if avg_rating %}
+                        <div class="rating-summary">
+                            <span class="rating-score">{{ avg_rating }}</span>
+                            <div class="rating-stars">
+                                {% for i in range(1, 6) %}
+                                    <i class="fas fa-star{{ ' filled' if i <= avg_rating|round(0, 'floor')|int else '' }}"></i>
+                                {% endfor %}
+                            </div>
+                            <span class="profile-subtext">({{ review_count }} review{{ 's' if review_count != 1 else '' }})</span>
+                        </div>
+                        {% endif %}
                     </div>
 
                     <hr class="form-divider">
@@ -420,6 +491,41 @@
                             </div>
                         </article>
                         {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="tenders-ledger-header">
+                    <h2>Ratings &amp; Reviews</h2>
+                    <p>See what other companies on the platform are saying about working with you.</p>
+                </div>
+
+                <div class="reviews-list">
+                    {% if received_reviews %}
+                        {% for item in received_reviews %}
+                        <article class="review-card">
+                            <div class="review-card-header">
+                                <div class="company-avatar"><i class="fas fa-building"></i></div>
+                                <div class="review-author-info">
+                                    <h4>{{ item.reviewer_company.company_name if item.reviewer_company else item.review.reviewer.username }}</h4>
+                                    <div class="review-stars">
+                                        {% for i in range(1, 6) %}
+                                            <i class="fas fa-star{{ ' filled' if i <= item.review.rating else '' }}"></i>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <span class="review-date">{{ item.review.created_at.strftime('%b %d, %Y') if item.review.created_at else '' }}</span>
+                            </div>
+                            {% if item.review.comment %}
+                            <p class="review-comment">{{ item.review.comment }}</p>
+                            {% endif %}
+                        </article>
+                        {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-star"></i></div>
+                        <h2>No reviews yet</h2>
+                        <p>Other companies will be able to rate and review you here once they've worked with you.</p>
+                    </div>
                     {% endif %}
                 </div>
             </main>

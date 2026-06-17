@@ -23,5 +23,9 @@ def create_app():
     from app.routes.admin import admin_bp
 
     app.register_blueprint(admin_bp)
-    
+
+    from app.review import Review
+    with app.app_context():
+        Review.__table__.create(bind=db.engine, checkfirst=True)
+
     return app

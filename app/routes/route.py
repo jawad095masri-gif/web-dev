@@ -12,6 +12,7 @@ from app.verification_req import VerificationRequest
 from app.tender import Tender
 from app.tenderapplication import TenderApplication
 from app.saved_tender import SavedTender
+from app.review import Review
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 UPLOAD_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "verification_docs"))
@@ -340,12 +341,69 @@ def company_profile(company_id):
 
     services = Service.query.filter(Service.id.in_(service_ids)).all() if service_ids else []
 
+    raw_reviews = (
+        Review.query
+        .filter_by(reviewee_id=company.user_id)
+        .order_by(Review.created_at.desc())
+        .all()
+    )
+    reviews = [
+        {"review": r, "reviewer_company": Companyprofile.query.filter_by(user_id=r.reviewer_id).first()}
+        for r in raw_reviews
+    ]
+    review_count = len(raw_reviews)
+    avg_rating = round(sum(r.rating for r in raw_reviews) / review_count, 1) if review_count else None
+
+    user_id = session.get("user_id")
+    reviewer_company = Companyprofile.query.filter_by(user_id=user_id).first() if user_id else None
+    can_review = bool(reviewer_company) and user_id != company.user_id
+    my_review = Review.query.filter_by(reviewer_id=user_id, reviewee_id=company.user_id).first() if user_id else None
+
     return render_template(
         "view_company.html",
         company=company,
         company_user=company_user,
-        services=services
+        services=services,
+        reviews=reviews,
+        review_count=review_count,
+        avg_rating=avg_rating,
+        can_review=can_review,
+        my_review=my_review,
     )
+
+
+@main_bp.route("/company/<int:company_id>/review", methods=["POST"])
+def review_company(company_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("auth.signandlog"))
+
+    company = Companyprofile.query.get_or_404(company_id)
+
+    reviewer_company = Companyprofile.query.filter_by(user_id=user_id).first()
+    if not reviewer_company or user_id == company.user_id:
+        return redirect(url_for("main.company_profile", company_id=company_id))
+
+    rating = request.form.get("rating", type=int)
+    comment = request.form.get("comment", "").strip()
+
+    if rating and 1 <= rating <= 5:
+        review = Review.query.filter_by(reviewer_id=user_id, reviewee_id=company.user_id).first()
+        if review:
+            review.rating = rating
+            review.comment = comment or None
+        else:
+            review = Review(
+                rating=rating,
+                comment=comment or None,
+                reviewer_id=user_id,
+                reviewee_id=company.user_id,
+            )
+            db.session.add(review)
+
+        db.session.commit()
+
+    return redirect(url_for("main.company_profile", company_id=company_id))
 
 
 @main_bp.route("/feed/profile", methods=["GET", "POST"])
@@ -401,13 +459,33 @@ def profile():
     if user_company:
         tenders = Tender.query.filter_by(company_id=user_company.id).order_by(Tender.created_at.desc()).all()
 
+    received_reviews = []
+    review_count = 0
+    avg_rating = None
+    if user_id:
+        raw_reviews = (
+            Review.query
+            .filter_by(reviewee_id=user_id)
+            .order_by(Review.created_at.desc())
+            .all()
+        )
+        received_reviews = [
+            {"review": r, "reviewer_company": Companyprofile.query.filter_by(user_id=r.reviewer_id).first()}
+            for r in raw_reviews
+        ]
+        review_count = len(raw_reviews)
+        avg_rating = round(sum(r.rating for r in raw_reviews) / review_count, 1) if review_count else None
+
     return render_template(
         "profile.html",
         user=user,
         company=user_company,
         services=services,
         all_master_services=all_master_services,
-        tenders=tenders
+        tenders=tenders,
+        received_reviews=received_reviews,
+        review_count=review_count,
+        avg_rating=avg_rating,
     )
 
 
