@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Meetings Dashboard</title>
+    <style>
+        :root {
+            --primary-color: #0066cc;
+            --primary-hover: #0052a3;
+            --secondary-color: #f0f2f5;
+            --secondary-hover: #e4e6eb;
+            --text-primary: #1c1e21;
+            --text-secondary: #65676b;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --white: #ffffff;
+            --background: #f0f2f5;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        .meetings-container {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 24px;
+        }
+
+        .dashboard-header {
+            margin-bottom: 48px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 24px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-header p {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .meetings-section {
+            margin-bottom: 60px;
+        }
+
+        .section-title-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .section-title-wrapper h3 {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .pending-badge {
+            background-color: #fff8e1;
+            color: #b78103;
+            border: 1px solid #ffe082;
+        }
+
+        .approved-badge {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+
+        .meetings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 24px;
+        }
+
+        .meeting-card {
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .meeting-card:hover {
+            border-color: #b5b5b5;
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-body {
+            padding: 28px;
+        }
+
+        .meeting-card h4 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+
+        .meeting-desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .meeting-meta {
+            background: var(--secondary-color);
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .meeting-meta p {
+            margin: 8px 0;
+            color: var(--text-primary);
+        }
+
+        .card-actions {
+            padding: 20px 28px;
+            border-top: 1px solid var(--border-color);
+            background: var(--secondary-color);
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            text-align: center;
+        }
+
+        .btn-accept {
+            background-color: var(--primary-color);
+            color: var(--white);
+            flex: 1;
+        }
+
+        .btn-accept:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-reject {
+            background-color: var(--white);
+            color: #d32f2f;
+            border: 1px solid var(--border-color);
+            flex: 1;
+        }
+
+        .btn-reject:hover {
+            background-color: #ffebee;
+            border-color: #d32f2f;
+        }
+
+        .status-text {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #2e7d32;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            background: var(--white);
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 60px 40px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        .flashes {
+            list-style: none;
+            margin-bottom: 24px;
+        }
+
+        .flash-message {
+            padding: 14px 20px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="meetings-container">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                    {% for category, message in messages %}
+                        <li class="flash-message flash-{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-header">
+            <h2>Your Business Meetings</h2>
+            <p>Manage your incoming requests and view your upcoming scheduled B2B consultations.</p>
+        </div>
+
+        <section class="meetings-section">
+            <div class="section-title-wrapper">
+                <span class="badge pending-badge">Pending Action</span>
+                <h3>Incoming Requests</h3>
+            </div>
+            
+            <div class="meetings-grid">
+                {% if pending_meetings %}
+                    {% for meeting in pending_meetings %}
+                        <div class="meeting-card">
+                            <div class="card-body">
+                                <h4>{{ meeting.title }}</h4>
+                                <p class="meeting-desc">{{ meeting.description }}</p>
+                                <div class="meeting-meta">
+                                    <p><strong>From:</strong> {{ meeting.sender.company_name }}</p>
+                                    <p><strong>Proposed Time:</strong> {{ meeting.scheduled_time.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <form action="{{ url_for('main.respond_meeting', meeting_id=meeting.id, action='accept') }}" method="POST" style="display:contents;">
+                                    <button type="submit" class="btn btn-accept">Accept Request</button>
+                                </form>
+                                <form action="{{ url_for('main.respond_meeting', meeting_id=meeting.id, action='reject') }}" method="POST" style="display:contents;">
+                                    <button type="submit" class="btn btn-reject">Decline</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <p>No pending meeting requests at the moment.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="meetings-section">
+            <div class="section-title-wrapper">
+                <span class="badge approved-badge">Confirmed</span>
+                <h3>Upcoming Scheduled Meetings</h3>
+            </div>
+
+            <div class="meetings-grid">
+                {% if approved_meetings %}
+                    {% for meeting in approved_meetings %}
+                        <div class="meeting-card">
+                            <div class="card-body">
+                                <h4>{{ meeting.title }}</h4>
+                                <p class="meeting-desc">{{ meeting.description }}</p>
+                                <div class="meeting-meta">
+                                    <p><strong>Partner:</strong> 
+                                        {% if meeting.sender_id == current_company_id %}
+                                            {{ meeting.receiver.company_name }} <span style="color:var(--text-secondary); font-size:12px;">(Sent)</span>
+                                        {% else %}
+                                            {{ meeting.sender.company_name }} <span style="color:var(--text-secondary); font-size:12px;">(Received)</span>
+                                        {% endif %}
+                                    </p>
+                                    <p><strong>Confirmed Date:</strong> {{ meeting.scheduled_time.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <span class="status-text">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    Scheduled & Confirmed
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <p>No upcoming meetings scheduled yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+
+</body>
+</html>

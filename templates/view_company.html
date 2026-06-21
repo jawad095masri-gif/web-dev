@@ -111,10 +111,86 @@
             font-size: 0.9rem;
             color: var(--text-primary);
         }
+
+        /* --- Meeting Feature Additions --- */
+        .meeting-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+            margin-top: var(--spacing-sm);
+        }
+        .meeting-field-group {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+        .meeting-field-group .meeting-input {
+            flex: 1;
+        }
+        .meeting-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            background-color: var(--white);
+            transition: border-color 0.15s ease;
+        }
+        .meeting-input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        textarea.meeting-input {
+            min-height: 60px;
+            resize: vertical;
+        }
+        .meeting-btn {
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 10px var(--spacing-md);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.15s ease;
+        }
+        .meeting-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* --- Notification Styles --- */
+        .flash-container {
+            margin-bottom: var(--spacing-md);
+            width: 100%;
+        }
+        .flash-message {
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-xs);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        .flash-message.success {
+            background-color: #e6f4ea;
+            color: #137333;
+            border: 1px solid #dadce0;
+        }
+        .flash-message.error {
+            background-color: #fce8e6;
+            color: #c5221f;
+            border: 1px solid #dadce0;
+        }
     </style>
 </head>
 <body>
-    <!-- Top Navigation Bar -->
     <nav class="navbar">
         <div class="navbar-container">
             <div class="navbar-logo">
@@ -130,10 +206,8 @@
         </div>
     </nav>
 
-    <!-- Profile Layout Container -->
     <div class="profile-layout-container">
 
-        <!-- Left Sidebar: Company Info -->
         <aside class="profile-sidebar-card">
             <div class="profile-avatar-wrapper">
                 <div class="avatar-editable">
@@ -152,7 +226,6 @@
 
             <hr class="form-divider">
 
-            <!-- Contact Information -->
             <div class="form-section">
                 <h3>Contact Information</h3>
                 {% if company.phone %}
@@ -162,7 +235,6 @@
                 {% endif %}
             </div>
 
-            <!-- Rating -->
             <div class="form-section">
                 <h3>Rating</h3>
                 {% if avg_rating %}
@@ -180,7 +252,6 @@
                 {% endif %}
             </div>
 
-            <!-- Services Offered -->
             <div class="form-section">
                 <h3>Services Offered</h3>
                 <div class="services-tag-cloud">
@@ -194,7 +265,6 @@
                 </div>
             </div>
 
-            <!-- Social Profiles -->
             <div class="form-section">
                 <h3>Social Profiles</h3>
                 <div class="social-input-wrapper">
@@ -221,10 +291,38 @@
                     {% endif %}
                 </div>
             </div>
+
+            <div class="form-section">
+                <h3>Schedule a Meeting</h3>
+                <form class="meeting-form" method="POST" action="/company/{{ company.id }}/schedule-meeting">
+                    <input type="text" name="meeting_title" class="meeting-input" placeholder="Meeting Title" required>
+                    
+                    <div class="meeting-field-group">
+                        <input type="date" id="meeting_date_input" name="meeting_date" class="meeting-input" required>
+                        <input type="time" name="meeting_time" class="meeting-input" required>
+                    </div>
+                    <textarea name="meeting_topic" class="meeting-input" placeholder="What would you like to discuss? (Description)" required></textarea>
+                    <button type="submit" class="meeting-btn">
+                        <i class="fas fa-calendar-alt"></i> Request Meeting
+                    </button>
+                </form>
+            </div>
         </aside>
 
-        <!-- Right Content: Tenders -->
         <main class="profile-main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container">
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                <i class="fas {% if category == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
             <div class="tenders-ledger-header">
                 <h2>Tenders by {{ company.company_name or company_user.username }}</h2>
                 <p>Open opportunities posted by this company will appear here.</p>
@@ -353,5 +451,15 @@
         </main>
 
     </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const dateInput = document.getElementById("meeting_date_input");
+            if (dateInput) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.setAttribute('min', today);
+            }
+        });
+    </script>
 </body>
 </html>

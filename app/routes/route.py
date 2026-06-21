@@ -4,6 +4,7 @@ from datetime import datetime
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from werkzeug.utils import secure_filename
 from app.extensions import db
+from app.meeting import Meeting
 from app.models.service import Service
 from app.models.users.user import User, UserRole
 from app.models.users.company import Companyprofile
@@ -614,3 +615,104 @@ def saved_tenders():
         saved.tender = Tender.query.get(saved.tender_id)
         
     return render_template('saved_tender.html', saved_tenders=user_saved)
+from datetime import datetime
+
+@main_bp.route("/company/<int:company_id>/schedule-meeting", methods=["POST"])
+def schedule_meeting(company_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("You must be logged in to schedule a meeting.", "error")
+        return redirect(url_for("auth.register"))
+
+    receiver_company = Companyprofile.query.get_or_404(company_id)
+    sender_company = Companyprofile.query.filter_by(user_id=user_id).first()
+    
+    if not sender_company:
+        flash("You must create a company profile before scheduling a meeting.", "error")
+        return redirect(url_for("main.company_setup"))
+ 
+    if sender_company.id == receiver_company.id:
+        flash("You cannot schedule a meeting with your own company.", "error")
+        return redirect(url_for("main.company_profile", company_id=company_id))
+ 
+    meeting_title = request.form.get("meeting_title", "").strip()
+    meeting_date = request.form.get("meeting_date")
+    meeting_time = request.form.get("meeting_time")
+    meeting_topic = request.form.get("meeting_topic", "").strip()
+
+    if not meeting_title or not meeting_date or not meeting_time or not meeting_topic:
+        flash("All meeting fields are required.", "error")
+        return redirect(url_for("main.company_profile", company_id=company_id))
+
+    datetime_str = f"{meeting_date} {meeting_time}"
+    parsed_scheduled_time = datetime.strptime(datetime_str, "%Y-%m-%d %H:%M")
+
+    new_meeting = Meeting(
+        title=meeting_title,
+        description=meeting_topic,
+        scheduled_time=parsed_scheduled_time,
+        sender_id=sender_company.id,        
+        receiver_id=receiver_company.id,     
+        status="pending"
+    )
+    
+    db.session.add(new_meeting)
+    db.session.commit()
+    
+    flash("Meeting requested successfully!", "success")
+    return redirect(url_for("main.company_profile", company_id=company_id))
+@main_bp.route("/meetings", methods=["GET"])
+def view_meetings():
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("You must be logged in to view your meetings.", "error")
+        return redirect(url_for("auth.register"))
+
+    current_company = Companyprofile.query.filter_by(user_id=user_id).first()
+    if not current_company:
+        flash("You must create a company profile to view meetings.", "error")
+        return redirect(url_for("main.company_setup"))
+
+    pending_meetings = Meeting.query.filter_by(
+        receiver_id=current_company.id, 
+        status="pending"
+    ).all()
+
+    approved_meetings = Meeting.query.filter(
+        (Meeting.status == "accepted") & 
+        ((Meeting.sender_id == current_company.id) | (Meeting.receiver_id == current_company.id))
+    ).order_by(Meeting.scheduled_time.asc()).all()
+
+    return render_template(
+        "meetings.html", 
+        pending_meetings=pending_meetings, 
+        approved_meetings=approved_meetings,
+        current_company_id=current_company.id
+    )
+
+
+@main_bp.route("/meeting/<int:meeting_id>/respond/<string:action>", methods=["POST"])
+def respond_meeting(meeting_id, action):
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("You must be logged in to perform this action.", "error")
+        return redirect(url_for("auth.register"))
+
+    current_company = Companyprofile.query.filter_by(user_id=user_id).first()
+    meeting = Meeting.query.get_or_404(meeting_id)
+
+    if meeting.receiver_id != current_company.id:
+        flash("You are not authorized to respond to this meeting request.", "error")
+        return redirect(url_for("main.view_meetings"))
+
+    if action == "accept":
+        meeting.status = "accepted"
+        flash("Meeting request accepted and confirmed!", "success")
+    elif action == "reject":
+        meeting.status = "rejected"
+        flash("Meeting request declined.", "success")
+    else:
+        flash("Invalid action requested.", "error")
+
+    db.session.commit()
+    return redirect(url_for("main.view_meetings"))
