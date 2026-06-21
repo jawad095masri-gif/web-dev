@@ -2,6 +2,7 @@ import json
 import os
 from datetime import datetime
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from sqlalchemy import func
 from werkzeug.utils import secure_filename
 from app.extensions import db
 from app.meeting import Meeting
@@ -716,3 +717,26 @@ def respond_meeting(meeting_id, action):
 
     db.session.commit()
     return redirect(url_for("main.view_meetings"))
+# @main_bp.route('/news')
+# def news():
+#     top_rated = Companyprofile.query.filter(Companyprofile.rating != None)\
+#                                     .order_by(Companyprofile.rating.desc()).limit(5).all()
+
+#     most_active = db.session.query(Companyprofile, func.count(Tender.id).label('tender_count'))\
+#         .outerjoin(Tender, Companyprofile.id == Tender.company_id)\
+#         .group_by(Companyprofile.id)\
+#         .order_by(func.count(Tender.id).desc())\
+#         .limit(5).all()
+
+#     high_approval = db.session.query(Companyprofile, func.count(TenderApplication.id).label('app_count'))\
+#         .outerjoin(Tender, Companyprofile.id == Tender.company_id)\
+#         .outerjoin(TenderApplication, Tender.id == TenderApplication.tender_id)\
+#         .filter((TenderApplication.status == 'accepted') | (TenderApplication.status == None))\
+#         .group_by(Companyprofile.id)\
+#         .order_by(func.count(TenderApplication.id).desc())\
+#         .limit(5).all()
+        
+#     return render_template('news.html', 
+#                            top_rated=top_rated, 
+#                            most_active=most_active, 
+#                            high_approval=high_approval)

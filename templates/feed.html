@@ -46,7 +46,6 @@
         </div>
     </nav>
 
-    <!-- Overlay remains for responsive backdrop overlay background blur effect -->
     <div class="drawer-overlay"></div>
 
     <div class="main-container" id="main-feed-region" data-has-query="{% if query %}true{% else %}false{% endif %}" data-feed-url="{{ url_for('main.feed') }}">
@@ -65,15 +64,11 @@
                 <article class="tender-card">
                     <div class="card-header">
                         <div class="company-info">
-                            <div class="company-avatar">
-                                <i class="fas fa-building"></i>
-                            </div>
+                            <div class="company-avatar"><i class="fas fa-building"></i></div>
                             <div class="company-details">
                                 <h3 class="company-name">{{ company.company_name or user.username }}</h3>
                                 {% if company.verified %}
-                                <span class="tender-date">
-                                    <i class="fas fa-check-circle"></i> Verified Company
-                                </span>
+                                <span class="tender-date"><i class="fas fa-check-circle"></i> Verified Company</span>
                                 {% endif %}
                             </div>
                         </div>
@@ -86,9 +81,7 @@
             </div>
             {% else %}
             <div class="empty-state">
-                <div class="empty-icon">
-                    <i class="fas fa-search"></i>
-                </div>
+                <div class="empty-icon"><i class="fas fa-search"></i></div>
                 <h2>No companies found</h2>
                 <p>We couldn't find any companies matching "{{ query }}". Try a different search term.</p>
             </div>
@@ -96,9 +89,7 @@
 
             {% elif not tenders %}
             <div class="empty-state">
-                <div class="empty-icon">
-                    <i class="fas fa-inbox"></i>
-                </div>
+                <div class="empty-icon"><i class="fas fa-inbox"></i></div>
                 <h2>No tenders available yet</h2>
                 <p>Check back soon or adjust your filters to find more opportunities</p>
                 <a href="{{ url_for('main.feed') }}" class="btn btn-primary">Browse All Tenders</a>
@@ -110,9 +101,7 @@
                 <article class="tender-card">
                     <div class="card-header">
                         <div class="company-info">
-                            <div class="company-avatar">
-                                <i class="fas fa-building"></i>
-                            </div>
+                            <div class="company-avatar"><i class="fas fa-building"></i></div>
                             <div class="company-details">
                                 <h3 class="company-name">{{ tender.company.company_name }}</h3>
                                 <span class="tender-date">
@@ -121,43 +110,25 @@
                                 </span>
                             </div>
                         </div>
-                        <button class="card-menu-btn">
-                            <i class="fas fa-ellipsis-h"></i>
-                        </button>
+                        <button class="card-menu-btn"><i class="fas fa-ellipsis-h"></i></button>
                     </div>
 
                     <div class="card-body">
                         <h2 class="tender-title">{{ tender.title }}</h2>
-                        
                         <p class="tender-description">
                             {{ tender.description[:200] }}{% if tender.description|length > 200 %}...{% endif %}
                         </p>
-
                         <div class="tender-details">
                             <div class="detail-item">
                                 <span class="detail-label">Budget:</span>
                                 <span class="detail-value budget">
-                                    {% if tender.budget %}
-                                        ${{ "{:,.2f}".format(tender.budget) }}
-                                    {% else %}
-                                        TBD
-                                    {% endif %}
+                                    {% if tender.budget %}${{ "{:,.2f}".format(tender.budget) }}{% else %}TBD{% endif %}
                                 </span>
                             </div>
                             <div class="detail-item">
                                 <span class="detail-label">Deadline:</span>
-                                <span class="detail-value deadline">
-                                    {{ tender.deadline.strftime('%b %d, %Y') if tender.deadline else 'Open' }}
-                                </span>
+                                <span class="detail-value deadline">{{ tender.deadline.strftime('%b %d, %Y') if tender.deadline else 'Open' }}</span>
                             </div>
-                        </div>
-
-                        <div class="view-offers-link">
-                            {% if user_company and user_company.id == tender.company_id %}
-                            <a href="{{ url_for('main.tender_offers', tender_id=tender.id) }}" class="btn btn-secondary btn-full">
-                                <i class="fas fa-tags"></i> View Offers ({{ tender.applications|length }})
-                            </a>
-                            {% endif %}
                         </div>
                     </div>
 
@@ -174,11 +145,8 @@
                         </a>
                         {% endif %}
                         {% endif %}
-
                         <form method="POST" action="/tender/{{ tender.id }}/save" class="action-form">
-                            <button type="submit" class="btn btn-secondary btn-full">
-                                <i class="fas fa-bookmark"></i> Save
-                            </button>
+                            <button type="submit" class="btn btn-secondary btn-full"><i class="fas fa-bookmark"></i> Save</button>
                         </form>
                     </div>
                 </article>
@@ -187,28 +155,17 @@
             {% endif %}
         </main>
 
-        <!-- Menu Navigation Component Section - Stays locked on right side next to feeds on Desktop -->
         <aside class="right-drawer">
             <div class="drawer-header">
                 <h3>Navigation</h3>
                 <button class="drawer-close-btn">&times;</button>
             </div>
             <div class="drawer-menu">
-                <a href="#" class="drawer-item active">
-                    <i class="fas fa-home"></i> Feed
-                </a>
-                <a href="/saved-tenders" class="drawer-item">
-                    <i class="fas fa-bookmark"></i> Saved
-                </a>
-                <a href="#" class="drawer-item">
-                    <i class="fas fa-history"></i> Applications
-                </a>
-                <a href="/meetings" class="drawer-item">
-                    <i class="fas fa-briefcase"></i> My Meetings
-                </a>
-                <a href="#" class="drawer-item">
-                    <i class="fas fa-cog"></i> Settings
-                </a>
+                <a href="#" class="drawer-item active"><i class="fas fa-home"></i> Feed</a>
+                <a href="/saved-tenders" class="drawer-item"><i class="fas fa-bookmark"></i> Saved</a>
+                <a href="#" class="drawer-item"><i class="fas fa-history"></i> Applications</a>
+                <a href="/meetings" class="drawer-item"><i class="fas fa-briefcase"></i> My Meetings</a>
+                <a href="/news" class="drawer-item"><i class="fas fa-newspaper"></i> News</a>
             </div>
         </aside>
     </div>
@@ -232,7 +189,6 @@
             document.body.style.overflow = ''; 
         }
 
-        // Event listeners work conditionally based on viewport context states
         burgerMenuBtn.addEventListener('click', openDrawer);
         closeDrawerBtn.addEventListener('click', closeDrawer);
         drawerOverlay.addEventListener('click', closeDrawer);

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Intelligence | FreelanceHub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main_feed.css') }}">
+    <style>
+        :root {
+            --primary-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --accent: #0984e3;
+            --border: #dfe6e9;
+        }
+        body { background-color: var(--primary-bg); font-family: 'Segoe UI', sans-serif; color: var(--text-main); margin: 0; padding: 40px 20px; }
+        .news-container { max-width: 1000px; margin: 0 auto; }
+        header { margin-bottom: 40px; }
+        header h1 { font-size: 2rem; margin-bottom: 8px; }
+        header p { color: var(--text-muted); font-size: 1.1rem; }
+        
+        .insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+        .insight-card { background: var(--card-bg); border: 1px solid var(--border); padding: 24px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .insight-card h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 20px; border-bottom: 2px solid var(--primary-bg); padding-bottom: 10px; }
+        
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); }
+        .list-item:last-child { border-bottom: none; }
+        .comp-name { font-weight: 600; }
+        .comp-stat { background: var(--primary-bg); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; font-weight: 500; color: var(--accent); }
+        
+        .back-nav { margin-top: 40px; display: inline-block; text-decoration: none; color: var(--accent); font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="news-container">
+        <header>
+            <h1>Market Intelligence</h1>
+            <p>Data-driven insights into top-performing and most active partners.</p>
+        </header>
+
+        <div class="insights-grid">
+            <article class="insight-card">
+                <h3>Top Rated Entities</h3>
+                {% for company in top_rated %}
+                <div class="list-item">
+                    <span class="comp-name">{{ company.company_name }}</span>
+                    <span class="comp-stat">{{ company.rating }} rating</span>
+                </div>
+                {% endfor %}
+            </article>
+
+            <article class="insight-card">
+                <h3>Most Active</h3>
+                {% for company in most_active %}
+                <div class="list-item">
+                    <span class="comp-name">{{ company.company_name }}</span>
+                    <span class="comp-stat">High Volume</span>
+                </div>
+                {% endfor %}
+            </article>
+
+            <article class="insight-card">
+                <h3>High Approval Rate</h3>
+                {% for company in high_approval %}
+                <div class="list-item">
+                    <span class="comp-name">{{ company.company_name }}</span>
+                    <span class="comp-stat">Success Rate</span>
+                </div>
+                {% endfor %}
+            </article>
+        </div>
+        
+        <a href="/" class="back-nav">&larr; Return to Dashboard</a>
+    </div>
+</body>
+</html>

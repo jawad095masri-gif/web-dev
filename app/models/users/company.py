@@ -12,3 +12,4 @@ class Companyprofile(db.Model):
     website = db.Column(db.String(255))
     github = db.Column(db.String(255))
     profile_image = db.Column(db.String(255), default='uploads/profile_pics/default_profile.png')
+    rating = db.Column(db.Float, default=0.0)
