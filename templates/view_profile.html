@@ -227,6 +227,8 @@
                 {# Resolves profile images from database paths dynamically #}
                 {% if user.role.value == 'company' and company and company.profile_image %}
                     <img src="{{ url_for('static', filename=company.profile_image) }}" alt="Company Profile" class="profile-main-avatar">
+                {% elif user.role.value == 'freelancer' and freelancer and freelancer.profile_image %}
+                    <img src="{{ url_for('static', filename=freelancer.profile_image) }}" alt="Freelancer Profile" class="profile-main-avatar">
                 {% else %}
                     <div class="profile-avatar-placeholder">
                         <i class="fas {% if user.role.value == 'company' %}fa-building{% else %}fa-user{% endif %}"></i>

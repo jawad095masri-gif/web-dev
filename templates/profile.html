@@ -318,7 +318,7 @@
             </div>
             <div class="navbar-right">
                 <div class="nav-item">
-                    <img src="{{ url_for('static', filename=company.profile_image if company and company.profile_image else 'uploads/profile_pics/default_profile.png') }}" alt="Profile" class="profile-avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                    <img src="{{ url_for('static', filename=avatar_image) }}" alt="Profile" class="profile-avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
                 </div>
             </div>
         </div>
@@ -336,7 +336,7 @@
             {% endif %}
         {% endwith %}
 
-        {% if not company.verified %}
+        {% if company and not company.verified %}
         <div class="verification-banner">
             <div class="verification-banner-content">
                 <i class="fas fa-exclamation-triangle"></i>
@@ -352,20 +352,23 @@
                     
                     <div class="profile-avatar-wrapper">
                         <div class="avatar-editable">
-                            <img src="{{ url_for('static', filename=company.profile_image if company and company.profile_image else 'uploads/profile_pics/default_profile.png') }}" alt="User Avatar" class="large-avatar" id="avatar-preview-element" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover;">
+                            <img src="{{ url_for('static', filename=avatar_image) }}" alt="User Avatar" class="large-avatar" id="avatar-preview-element" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover;">
                             <label class="avatar-upload-trigger" for="avatar-input">
                                 <i class="fas fa-camera"></i>
                             </label>
                             <input type="file" id="avatar-input" name="profile_image" accept="image/*" style="display: none;" onchange="executeImagePreview(this);">
                         </div>
-                        
+                        <span id="avatar-save-status" style="font-size: 0.8rem; min-height: 1.1em; display: block; margin-top: 4px;"></span>
+
                         <div class="company-title-container">
-                            <h2>{{ company.company_name }}</h2>
-                            {% if company.verified %}
+                            <h2>{{ display_name }}</h2>
+                            {% if company and company.verified %}
                                 <i class="fas fa-check-circle verified-icon" title="Verified Business"></i>
                             {% endif %}
                         </div>
-                        <p class="profile-subtext">Premium Marketplace Member</p>
+                        <p class="profile-subtext">
+                            {% if company %}Premium Marketplace Member{% elif freelancer %}Freelance Professional{% else %}Member{% endif %}
+                        </p>
 
                         {% if avg_rating %}
                         <div class="rating-summary">
@@ -382,6 +385,7 @@
 
                     <hr class="form-divider">
 
+                    {% if company %}
                     <div class="form-section">
                         <h3>Contact Information</h3>
                         <div class="input-group">
@@ -444,6 +448,33 @@
                             </div>
                         </div>
                     </div>
+                    {% elif freelancer %}
+                    <div class="form-section">
+                        <h3>Display Name</h3>
+                        <div class="input-group">
+                            <label for="freelancer_name"><i class="fas fa-user"></i> Name</label>
+                            <input type="text" id="freelancer_name" name="freelancer_name" value="{{ freelancer.name or '' }}" placeholder="Your name">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Skills</h3>
+                        <div class="input-group">
+                            <label for="skill"><i class="fas fa-toolbox"></i> Skills</label>
+                            <input type="text" id="skill" name="skill" value="{{ freelancer.skill or '' }}" placeholder="e.g. Web Design, Copywriting, SEO">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Portfolio</h3>
+                        <div class="social-input-wrapper">
+                            <div class="addon-input-field">
+                                <span class="addon-icon website"><i class="fas fa-globe"></i></span>
+                                <input type="url" name="portfolio_link" placeholder="https://yourportfolio.com" value="{{ freelancer.portfolio_link or '' }}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
 
                     <button type="submit" class="btn btn-primary btn-full save-profile-btn" value="Save" name="action">
                         <i class="fas fa-save"></i> Save Changes
@@ -453,12 +484,13 @@
 
             <main class="profile-main-content" style="flex: 2;">
                 
+                {% if company %}
                 <!-- --- FACEBOOK PARADIGM TENDER POST CREATION CARD --- -->
-                {% if company and company.verified %}
+                {% if company.verified %}
                 <div class="fb-post-creator">
                     <form method="POST" action="{{ url_for('main.feed') }}" id="fb-tender-form">
                         <div class="fb-creator-header">
-                            <img src="{{ url_for('static', filename=company.profile_image if company and company.profile_image else 'uploads/profile_pics/default_profile.png') }}" alt="Profile Avatar" class="fb-creator-avatar">
+                            <img src="{{ url_for('static', filename=avatar_image) }}" alt="Profile Avatar" class="fb-creator-avatar">
                             <div class="fb-creator-heading-text">
                                 <h4>Create a New Tender Request</h4>
                                 <span><i class="fas fa-globe-americas"></i> Public Marketplace Post</span>
@@ -521,7 +553,13 @@
                         <article class="tender-card">
                             <div class="card-header">
                                 <div class="company-info">
-                                    <div class="company-avatar"><i class="fas fa-building"></i></div>
+                                    <div class="company-avatar">
+                                        {% if avatar_image %}
+                                        <img src="{{ url_for('static', filename=avatar_image) }}" alt="{{ display_name }}">
+                                        {% else %}
+                                        <i class="fas fa-building"></i>
+                                        {% endif %}
+                                    </div>
                                     <div class="company-details">
                                         <h3 class="company-name">{{ tender.title }}</h3>
                                         <span class="tender-date">
@@ -553,6 +591,25 @@
                         {% endfor %}
                     {% endif %}
                 </div>
+                {% elif freelancer %}
+                <div class="fb-post-creator">
+                    <div class="fb-creator-header">
+                        <img src="{{ url_for('static', filename=avatar_image) }}" alt="Profile Avatar" class="fb-creator-avatar">
+                        <div class="fb-creator-heading-text">
+                            <h4>Welcome back, {{ display_name }}</h4>
+                            <span><i class="fas fa-user-tie"></i> Freelancer Account</span>
+                        </div>
+                    </div>
+                    <div class="fb-creator-footer" style="border-top: none; margin-top: 12px; padding-top: 0;">
+                        <a href="{{ url_for('main.feed') }}" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Browse Open Tenders
+                        </a>
+                        <a href="{{ url_for('main.my_applications_page') }}" class="btn btn-secondary">
+                            <i class="fas fa-history"></i> My Applications
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
 
                 <div class="tenders-ledger-header">
                     <h2>Ratings &amp; Reviews</h2>
@@ -564,7 +621,13 @@
                         {% for item in received_reviews %}
                         <article class="review-card">
                             <div class="review-card-header">
-                                <div class="company-avatar"><i class="fas fa-building"></i></div>
+                                <div class="company-avatar">
+                                    {% if item.reviewer_company and item.reviewer_company.profile_image %}
+                                    <img src="{{ url_for('static', filename=item.reviewer_company.profile_image) }}" alt="{{ item.reviewer_company.company_name }}">
+                                    {% else %}
+                                    <i class="fas fa-building"></i>
+                                    {% endif %}
+                                </div>
                                 <div class="review-author-info">
                                     <h4>{{ item.reviewer_company.company_name if item.reviewer_company else item.review.reviewer.username }}</h4>
                                     <div class="review-stars">
@@ -595,23 +658,61 @@
 
     <script>
         // Set minimum date parameter dynamically to current system date
-        document.getElementById('tender-deadline-picker').min = new Date().toISOString().split("T")[0];
+        const deadlinePicker = document.getElementById('tender-deadline-picker');
+        if (deadlinePicker) {
+            deadlinePicker.min = new Date().toISOString().split("T")[0];
+        }
 
         // Live Profile Image Preview Engine
         function executeImagePreview(inputField) {
             if (inputField.files && inputField.files[0]) {
+                const file = inputField.files[0];
                 const reader = new FileReader();
                 reader.onload = function(event) {
                     document.getElementById('avatar-preview-element').setAttribute('src', event.target.result);
                 };
-                reader.readAsDataURL(inputField.files[0]);
+                reader.readAsDataURL(file);
+
+                uploadAvatarImmediately(file);
             }
+        }
+
+        // Saves the avatar as soon as it's picked, instead of waiting for the
+        // separate "Save Changes" submit (which is easy to skip before navigating away).
+        function uploadAvatarImmediately(file) {
+            const statusEl = document.getElementById('avatar-save-status');
+            const formData = new FormData();
+            formData.append('action', 'Save');
+            formData.append('profile_image', file);
+
+            if (statusEl) {
+                statusEl.textContent = 'Saving...';
+                statusEl.style.color = 'var(--text-subtle, #94a3b8)';
+            }
+
+            fetch(window.location.href, { method: 'POST', body: formData })
+                .then(response => {
+                    if (!response.ok) throw new Error('Upload failed');
+                    if (statusEl) {
+                        statusEl.textContent = 'Photo saved';
+                        statusEl.style.color = 'var(--success, #16a34a)';
+                        setTimeout(() => { statusEl.textContent = ''; }, 2500);
+                    }
+                })
+                .catch(() => {
+                    if (statusEl) {
+                        statusEl.textContent = 'Could not save photo. Try again.';
+                        statusEl.style.color = 'var(--danger, #ef4444)';
+                    }
+                });
         }
 
         const servicesContainer = document.getElementById('services-container');
         const masterServiceSelect = document.getElementById('master-service-select');
         const addServiceBtn = document.getElementById('add-service-btn');
         const hiddenPayloadInput = document.getElementById('services-hidden-payload');
+
+        if (servicesContainer && masterServiceSelect && addServiceBtn && hiddenPayloadInput) {
 
         function updateHiddenServicesPayload() {
             const chips = Array.from(servicesContainer.querySelectorAll('.service-chip:not([data-empty])'));
@@ -681,6 +782,7 @@
         });
 
         updateHiddenServicesPayload();
+        }
     </script>
 </body>
 </html>

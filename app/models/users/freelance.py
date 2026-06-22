@@ -7,6 +7,7 @@ class free_lanceprofile(db.Model):
     name = db.Column(db.String(255))
     skill = db.Column(db.String(255))
     portfolio_link = db.Column(db.String(255))
+    profile_image = db.Column(db.String(255), default='uploads/profile_pics/default_profile.png')
      
 
 

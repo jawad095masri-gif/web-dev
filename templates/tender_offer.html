@@ -390,7 +390,11 @@
             <div class="panel-body">
                 <div class="company-row">
                     <div class="company-icon-wrapper">
+                        {% if tender.company and tender.company.profile_image %}
+                        <img src="{{ url_for('static', filename=tender.company.profile_image) }}" alt="{{ tender.company.company_name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                        {% else %}
                         <i class="fas fa-building"></i>
+                        {% endif %}
                     </div>
                     <div>
                         <div class="company-name-text">{{ tender.company.company_name }}</div>

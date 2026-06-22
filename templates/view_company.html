@@ -211,7 +211,7 @@
         <aside class="profile-sidebar-card">
             <div class="profile-avatar-wrapper">
                 <div class="avatar-editable">
-                    <img src="https://via.placeholder.com/120" alt="Company Avatar" class="large-avatar">
+                    <img src="{{ url_for('static', filename=company.profile_image if company and company.profile_image else 'uploads/profile_pics/default_profile.png') }}" alt="Company Avatar" class="large-avatar">
                 </div>
                 <h2>
                     {{ company.company_name or company_user.username }}
@@ -334,7 +334,13 @@
                     <article class="tender-card">
                         <div class="card-header">
                             <div class="company-info">
-                                <div class="company-avatar"><i class="fas fa-building"></i></div>
+                                <div class="company-avatar">
+                                    {% if company.profile_image %}
+                                    <img src="{{ url_for('static', filename=company.profile_image) }}" alt="{{ company.company_name }}">
+                                    {% else %}
+                                    <i class="fas fa-building"></i>
+                                    {% endif %}
+                                </div>
                                 <div class="company-details">
                                     <h3 class="company-name">{{ tender.title }}</h3>
                                     <span class="tender-date">
@@ -422,7 +428,13 @@
                     {% for item in reviews %}
                     <article class="review-card">
                         <div class="review-card-header">
-                            <div class="company-avatar"><i class="fas fa-building"></i></div>
+                            <div class="company-avatar">
+                                {% if item.reviewer_company and item.reviewer_company.profile_image %}
+                                <img src="{{ url_for('static', filename=item.reviewer_company.profile_image) }}" alt="{{ item.reviewer_company.company_name }}">
+                                {% else %}
+                                <i class="fas fa-building"></i>
+                                {% endif %}
+                            </div>
                             <div class="review-author-info">
                                 <h4>{{ item.reviewer_company.company_name if item.reviewer_company else item.review.reviewer.username }}</h4>
                                 <div class="review-stars">

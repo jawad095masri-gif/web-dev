@@ -22,13 +22,29 @@ PROFILE_UPLOAD_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "sta
 OFFER_DOCS_FOLDER = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "static", "uploads", "offer_docs"))
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
-ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
+ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'}
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 def allowed_image(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_IMAGE_EXTENSIONS
+
+DEFAULT_AVATAR = 'uploads/profile_pics/default_profile.png'
+
+def get_avatar_for_user(user_id):
+    if not user_id:
+        return DEFAULT_AVATAR
+
+    company = Companyprofile.query.filter_by(user_id=user_id).first()
+    if company and company.profile_image:
+        return company.profile_image
+
+    freelancer = free_lanceprofile.query.filter_by(user_id=user_id).first()
+    if freelancer and freelancer.profile_image:
+        return freelancer.profile_image
+
+    return DEFAULT_AVATAR
 
 main_bp = Blueprint("main", __name__)
 
@@ -211,6 +227,7 @@ def feed():
         tenders=tenders,
         my_applications=my_applications,
         user_company=user_company,
+        current_user_avatar=get_avatar_for_user(user_id),
     )
 
 
@@ -448,36 +465,52 @@ def profile():
     user_id = session.get("user_id")
     user = User.query.get(user_id) if user_id else None
     user_company = Companyprofile.query.filter_by(user_id=user_id).first() if user_id else None
+    user_freelancer = free_lanceprofile.query.filter_by(user_id=user_id).first() if user_id else None
 
-    if request.method == "POST" and user_company:
+    if request.method == "POST" and (user_company or user_freelancer):
         action = request.form.get("action")
 
         if action == "Save":
-            user_company.phone = request.form.get("phone")
-            user_company.linked_in = request.form.get("linkedin")
-            user_company.website = request.form.get("website")
-            user_company.github = request.form.get("github")
+            if user_company:
+                user_company.phone = request.form.get("phone", user_company.phone)
+                user_company.linked_in = request.form.get("linkedin", user_company.linked_in)
+                user_company.website = request.form.get("website", user_company.website)
+                user_company.github = request.form.get("github", user_company.github)
+
+                services_json = request.form.get("services")
+                if services_json:
+                    try:
+                        parsed_ids = json.loads(services_json)
+                        user_company.services = ",".join([str(id_val) for id_val in parsed_ids if str(id_val).isdigit()])
+                    except json.JSONDecodeError:
+                        pass
+            elif user_freelancer:
+                user_freelancer.name = request.form.get("freelancer_name", user_freelancer.name)
+                user_freelancer.skill = request.form.get("skill", user_freelancer.skill)
+                user_freelancer.portfolio_link = request.form.get("portfolio_link", user_freelancer.portfolio_link)
 
             if 'profile_image' in request.files:
                 file = request.files['profile_image']
-                if file and file.filename != '' and allowed_image(file.filename):
-                    filename = secure_filename(file.filename)
-                    unique_filename = f"avatar_{user_company.id}_{filename}"
-                    
-                    os.makedirs(PROFILE_UPLOAD_FOLDER, exist_ok=True)
-                    
-                    file_path = os.path.join(PROFILE_UPLOAD_FOLDER, unique_filename)
-                    file.save(file_path)
-                    
-                    user_company.profile_image = f"uploads/profile_pics/{unique_filename}"
+                if file and file.filename != '':
+                    if allowed_image(file.filename):
+                        filename = secure_filename(file.filename)
+                        unique_filename = f"avatar_{user_id}_{filename}"
 
-            services_json = request.form.get("services")
-            if services_json:
-                try:
-                    parsed_ids = json.loads(services_json)
-                    user_company.services = ",".join([str(id_val) for id_val in parsed_ids if str(id_val).isdigit()])
-                except json.JSONDecodeError:
-                    pass
+                        os.makedirs(PROFILE_UPLOAD_FOLDER, exist_ok=True)
+
+                        file_path = os.path.join(PROFILE_UPLOAD_FOLDER, unique_filename)
+                        file.save(file_path)
+
+                        image_path = f"uploads/profile_pics/{unique_filename}"
+                        if user_company:
+                            user_company.profile_image = image_path
+                        if user_freelancer:
+                            user_freelancer.profile_image = image_path
+                    else:
+                        flash(
+                            "That image format isn't supported. Please upload a PNG, JPG, GIF, WEBP or BMP file.",
+                            "error",
+                        )
 
             db.session.commit()
             return redirect(url_for("main.profile"))
@@ -513,10 +546,23 @@ def profile():
         review_count = len(raw_reviews)
         avg_rating = round(sum(r.rating for r in raw_reviews) / review_count, 1) if review_count else None
 
+    if user_company:
+        avatar_image = user_company.profile_image or 'uploads/profile_pics/default_profile.png'
+        display_name = user_company.company_name
+    elif user_freelancer:
+        avatar_image = user_freelancer.profile_image or 'uploads/profile_pics/default_profile.png'
+        display_name = user_freelancer.name or (user.username if user else '')
+    else:
+        avatar_image = 'uploads/profile_pics/default_profile.png'
+        display_name = user.username if user else ''
+
     return render_template(
         "profile.html",
         user=user,
         company=user_company,
+        freelancer=user_freelancer,
+        avatar_image=avatar_image,
+        display_name=display_name,
         services=services,
         all_master_services=all_master_services,
         tenders=tenders,
@@ -582,7 +628,12 @@ def search_users():
     results = []
     if query:
         results = User.query.filter(User.username.ilike(f'%{query}%')).all()
-    return render_template('search_profile.html', query=query, results=results)
+    return render_template(
+        'search_profile.html',
+        query=query,
+        results=results,
+        current_user_avatar=get_avatar_for_user(session.get("user_id")),
+    )
 
 
 @main_bp.route('/user/click/<int:user_id>', methods=['GET'])
@@ -614,8 +665,24 @@ def saved_tenders():
     
     for saved in user_saved:
         saved.tender = Tender.query.get(saved.tender_id)
-        
+
     return render_template('saved_tender.html', saved_tenders=user_saved)
+
+
+@main_bp.route('/applications')
+def my_applications_page():
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("auth.register"))
+
+    applications = (
+        TenderApplication.query
+        .filter_by(user_id=user_id)
+        .order_by(TenderApplication.created_at.desc())
+        .all()
+    )
+
+    return render_template('applications.html', applications=applications)
 from datetime import datetime
 
 @main_bp.route("/company/<int:company_id>/schedule-meeting", methods=["POST"])

@@ -393,6 +393,13 @@ body {
     justify-content: center;
     color: var(--text-secondary);
     font-size: 1.15rem;
+    overflow: hidden;
+}
+
+.company-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .company-details {

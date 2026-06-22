@@ -304,7 +304,7 @@
 
             <div class="navbar-right">
                 <div class="nav-item">
-                    <img src="https://via.placeholder.com/40" alt="Profile" class="profile-avatar" onclick="window.location.href='/feed/profile'">
+                    <img src="{{ url_for('static', filename=current_user_avatar) }}" alt="Profile" class="profile-avatar" onclick="window.location.href='/feed/profile'">
                 </div>
             </div>
         </div>
