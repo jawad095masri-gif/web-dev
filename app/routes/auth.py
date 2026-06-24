@@ -39,7 +39,7 @@ def register():
 
             session['user_id'] = new_user.id
 
-            # Keep registration going to role choice so new users can configure their profile
+             
             return redirect(url_for('main.roles'))
 
         elif action == "login":
@@ -53,7 +53,7 @@ def register():
 
                 session['user_id'] = user.id
 
-                # FIXED: Redirect directly to the feed blueprint endpoint here
+                
                 return redirect(url_for('main.feed'))
 
             flash("Invalid email or password", "error")
